@@ -1,6 +1,6 @@
 # dotfiles
 
-My Arch Linux desktop: niri, a Quickshell bar and menu, foot, Neovim, and the system settings under them. Clone it on a fresh install, run one script, and the desktop comes back.
+My Arch Linux desktop: three Wayland compositors (niri, mango, Hyprland), a Quickshell bar and menu, foot, Neovim, and the system settings under them. Clone it on a fresh install, run one script, and the desktop comes back.
 
 - [The one rule](#the-one-rule)
 - [Layout](#layout)
