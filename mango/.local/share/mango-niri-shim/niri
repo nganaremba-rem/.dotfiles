@@ -107,8 +107,13 @@ case "${1:-}" in
       spawn) [[ ${1:-} == -- ]] && shift; setsid -f "$@" >/dev/null 2>&1 ;;
       load-config-file) mmsg dispatch reload_config ;;
       quit) mmsg dispatch quit ;;
-      power-off-monitors) for o in $(wlr-randr --json | jq -r '.[].name'); do wlr-randr --output "$o" --off; done ;;
-      power-on-monitors) for o in $(wlr-randr --json | jq -r '.[].name'); do wlr-randr --output "$o" --on; done ;;
+      # Real DPMS, not `wlr-randr --off`: --off removes the output from Wayland, so the shell
+      # loses its screens and the lock surface never comes back after resume (black screen).
+      power-off-monitors) mmsg dispatch sleep_monitor ;;
+      power-on-monitors)
+        mmsg dispatch wakeup_monitor
+        # self-heal: re-enable any output that is truly disabled
+        for o in $(wlr-randr --json | jq -r '.[] | select(.enabled == false) | .name'); do wlr-randr --output "$o" --on; done ;;
       *) echo "niri shim: action '$act' not supported under mango" >&2; exit 1 ;;
     esac
     ;;
