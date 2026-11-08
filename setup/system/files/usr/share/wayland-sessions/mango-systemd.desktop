@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Mango (systemd)
+Comment=mango WM started as a systemd user service, like niri-session
+Exec=/home/rem/.local/bin/mango-session
+Type=Application
+DesktopNames=mango;wlroots
