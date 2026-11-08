@@ -1,0 +1,19 @@
+# Look shared by every terminal: foot, kitty, alacritty, ghostty.
+# Run `wm-sync` after editing. Colours are not here: the theme system sets them.
+
+family  = "CaskaydiaCove Nerd Font Mono"
+padding = [14, 14]      # [left/right, top/bottom] in pixels
+
+# Font size per terminal. Each program draws text a little differently, so one
+# number would not look the same everywhere.
+[size]
+foot      = 16
+kitty     = 14.5
+alacritty = 11
+ghostty   = 11
+
+# Background opacity, 0.0 (clear) to 1.0 (solid). Only for terminals that set it
+# here; foot and alacritty keep it in their own files.
+[opacity]
+kitty   = 0.8
+ghostty = 1.0

@@ -1,0 +1,12 @@
+# Default apps. One place for niri, mango and Hyprland.
+# Run `wm-sync` after editing. Becomes WM_<NAME> in every compositor's environment,
+# and every keybind that opens an app reads these variables.
+
+[apps]
+terminal     = "footclient"                    # terminal window
+terminal_run = "footclient -e"                 # run a TUI app inside the terminal
+editor       = "nvim"                          # text editor (runs in the terminal)
+browser      = "rembrowser"                    # browser, also hosts web apps (--app=URL)
+vim_browser  = "vimb"                          # keyboard-driven browser
+file_manager = "nautilus"                      # file manager
+launcher     = "oq omarchy-menu toggle root"   # command menu + apps; oq = shell environment

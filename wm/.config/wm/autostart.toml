@@ -1,0 +1,89 @@
+# Programs started once at login. One list for niri and Hyprland.
+# mango has no list of its own: mango-from-niri copies niri's, so list a program
+# for "niri" to get it on mango too. Run `wm-sync` after editing.
+#
+# Each entry has either:
+#   argv = ["program", "arg"]    run directly
+#   sh   = "shell command"       run through a shell (pipes, $(...), &, $HOME)
+# on = which compositors start it: "niri" and/or "hypr".
+# Entries are started in this order.
+
+[[startup]]
+note = "network tray icon"
+sh   = "nm-applet &"
+on   = ["hypr"]
+
+[[startup]]
+note = "🔐 polkit password prompts"
+argv = ["/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"]
+on   = ["niri", "hypr"]
+
+[[startup]]
+note = "🔑 keyring (niri exports its variables to everything it starts)"
+sh   = "export $(gnome-keyring-daemon --start --components=pkcs11,secrets,ssh)"
+on   = ["niri"]
+
+[[startup]]
+note = "keyring"
+argv = ["gnome-keyring-daemon", "--start", "--components=secrets,ssh,pkcs11"]
+on   = ["hypr"]
+
+[[startup]]
+note = "📋 keep clipboard after apps close"
+argv = ["wl-clip-persist", "--clipboard", "regular"]
+on   = ["niri"]
+
+[[startup]]
+note = "status bar"
+argv = ["waybar"]
+on   = ["hypr"]
+
+[[startup]]
+note = "night light"
+argv = ["gammastep", "-O", "4500"]
+on   = ["hypr"]
+
+[[startup]]
+note = "wallpaper"
+sh   = "bash $HOME/.config/rofi/restore-wallpaper.sh"
+on   = ["hypr"]
+
+[[startup]]
+note = "🈳 input method"
+argv = ["fcitx5", "-dr"]
+on   = ["niri", "hypr"]
+
+[[startup]]
+note = "📋 clipboard history"
+sh   = "wl-paste --watch cliphist store"
+on   = ["niri", "hypr"]
+
+[[startup]]
+note = "🔒 idle + lock policy (wm package)"
+argv = ["wm-idle"]
+on   = ["niri", "hypr"]
+
+[[startup]]
+note = "wallpaper daemon"
+argv = ["swww-daemon"]
+on   = ["hypr"]
+
+[[startup]]
+note = "notifications"
+argv = ["swaync"]
+on   = ["hypr"]
+
+[[startup]]
+note = "📥 keep stashed scratchpad windows off screen"
+argv = ["~/.config/niri/scripts/scratchpad", "watch"]
+on   = ["niri"]
+
+[[startup]]
+note = "🔎 shell: Mod+Space menu, pickers, optional bar"
+argv = ["oq", "omarchy-launch-shell"]
+on   = ["niri"]
+
+[[startup]]
+note = "🌐 warm browser engine, no window: next launch ~0.15 s (needs keep-running: true)"
+argv = ["rembrowser", "--background"]
+on   = ["niri"]

@@ -1,15 +1,11 @@
 [env]
 TERM = "xterm-256color"
 
-[font]
-normal = { family = "CaskaydiaCove Nerd Font Mono" }
-bold = { family = "CaskaydiaCove Nerd Font Mono" }
-italic = { family = "CaskaydiaCove Nerd Font Mono" }
-size = 11
+# Font and padding come from ~/.config/wm/terminal.toml (run wm-sync).
+[general]
+import = ["~/.config/alacritty/wm-generated.toml"]
 
 [window]
-padding.x = 14
-padding.y = 14
 decorations = "None"
 
 [keyboard]

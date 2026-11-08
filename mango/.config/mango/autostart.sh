@@ -10,9 +10,9 @@ done < "$HOME/.config/mango/env.conf"
 systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
 dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
 (/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1) >/dev/null 2>&1 &
-(fcitx5 -dr) >/dev/null 2>&1 &
 (export $(gnome-keyring-daemon --start --components=pkcs11,secrets,ssh)) >/dev/null 2>&1 &
 (wl-clip-persist --clipboard regular) >/dev/null 2>&1 &
+(fcitx5 -dr) >/dev/null 2>&1 &
 (wl-paste --watch cliphist store) >/dev/null 2>&1 &
 (wm-idle) >/dev/null 2>&1 &
 # graphical-session.target can't be started by hand: start the units wanted by it (after the shell is up).

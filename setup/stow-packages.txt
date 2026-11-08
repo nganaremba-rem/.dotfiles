@@ -18,6 +18,7 @@ fontconfig
 foot
 fuzzel
 gammastep
+ghostty
 git
 gtk
 heliscroll
