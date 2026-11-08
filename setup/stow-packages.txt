@@ -46,7 +46,6 @@ rofi
 session
 starship
 swappy
-swayidle
 swaylock
 swayosd
 tmux
