@@ -7,6 +7,7 @@ My Arch Linux desktop: three Wayland compositors (niri, mango, Hyprland), a Quic
 - [Install on a new machine](#install-on-a-new-machine)
 - [Day to day](#day-to-day)
 - [Where is what](#where-is-what)
+- [The three compositors](#the-three-compositors)
 - [The desktop shell](#the-desktop-shell)
 - [System files](#system-files)
 - [Not in this repo](#not-in-this-repo)
@@ -101,7 +102,7 @@ pacman -Qqem | grep -vx rembrowser > ~/.dotfiles/setup/aur.txt
 |---|---|---|
 | Window manager: keys, rules, layout, animations, startup | `niri/` | Split into `settings/`, `rules/`, `binds/`, `scripts/`. It has its own `README.md`. |
 | Bar and menu (Mod+Space) contents | `omarchy/` | `shell.json` is the bar, `extensions/omarchy-menu.jsonc` is the menu. Guide: `~/.config/omarchy/README.md`. |
-| What starts with the session | `niri/` (`settings/startup.kdl`), `session/`, `autostart/`, `uwsm/` | `session/` picks the idle/lock setup per compositor. |
+| What starts with the session | `niri/` (`settings/startup.kdl`), `session/`, `autostart/`, `uwsm/` | `session/init.sh` is the one idle/lock policy for all three compositors. |
 | Environment variables for the session | `environment/` | `~/.config/environment.d/` |
 | Lock screen, idle | `hyprlock/`, `swayidle/`, `swaylock/` | |
 | The other panel (DankMaterialShell) | `dms/`, `dms-shell/` | Still installed; `oq panel-switch dms` brings it back. |
@@ -144,6 +145,34 @@ pacman -Qqem | grep -vx rembrowser > ~/.dotfiles/setup/aur.txt
 | `mic-toggle`, `camera-toggle`, `bt-callmode` | Hardware toggles bound to keys. |
 
 Scripts that only niri uses are in `niri/.config/niri/scripts/`: `scratchpad`, `uclip` (Mod+C / Mod+V everywhere; sends the keys with `vkchord.c`, which it compiles on first use), `toggle-split`.
+
+## The three compositors
+
+You can log in to any of them from the greeter. niri is the source of truth; the others follow it.
+
+| | niri | mango | Hyprland |
+|---|---|---|---|
+| Config you edit | `niri/.config/niri/` | `mango/.config/mango/bind.tail.conf` and `config.conf` only | `hypr/.config/hypr/` |
+| Generated, do not edit | `niri/.config/niri/dms/` (by the DMS panel) | `bind.conf`, `env.conf`, `monitor.conf`, `rules.conf`, `autostart.sh`, `keybinds.tsv` | nothing |
+| Login entry | `niri.desktop` → `niri-session` | `Mango (systemd)` → `mango-session`; plain `Mango` starts bare `mango` | `hyprland.desktop` / `hyprland-uwsm.desktop` |
+| Idle and lock | `session/init.sh` (same for all three) | same | same |
+
+**mango follows niri.** After you edit the niri config, run `~/.config/session/niri2mango --write`. It rewrites the generated mango files. It is safe to run twice (it gives the same result). Put mango-only keys in `bind.tail.conf`.
+
+**One script knows the compositor.** Anything that must do something compositor-specific calls `omarchy-wm` (in the shell checkout, `bin/omarchy-wm`):
+
+| Command | What it does |
+|---|---|
+| `omarchy-wm name` | prints `hypr`, `niri` or `mango` |
+| `omarchy-wm dpms off\|on` | screens off and on (power save; the outputs stay alive) |
+| `omarchy-wm focused-output` | name of the focused screen |
+| `omarchy-wm lid close\|open\|sync` | laptop panel follows the lid (mango only; the others do it themselves) |
+
+To support a new action, add one `case` to `omarchy-wm`, then call it from the script. Do not call `hyprctl`, `niri msg` or `mmsg` from other scripts.
+
+**Never use `wlr-randr --output X --off` to blank a screen.** It removes the screen from Wayland, and the lock screen then has nothing to draw on after resume (black screen). `omarchy-wm dpms` is the safe way.
+
+**Variable names.** `WM_TERMINAL`, `WM_BROWSER`, `WM_EDITOR` and friends are the default apps for every compositor. `NIRI_SOCKET` is the only `NIRI_` name left: niri sets it, and `omarchy-wm` uses it to tell mango apart (mango sets it to `mango-shim`).
 
 ## The desktop shell
 
