@@ -22,7 +22,7 @@ binds {
 
     // ── 🛠️ Config & services ─────────────────────────────────────────────────
     // Standalone foot (not footclient) so the editor survives a foot-server restart.
-    Mod+Shift+N { spawn-sh "foot -e $NIRI_EDITOR ~/.config/niri"; }
+    Mod+Shift+N { spawn-sh "foot -e $WM_EDITOR ~/.config/niri"; }
     // foot server reads foot.ini only at startup → restart to apply edits.
     // This CLOSES all footclient windows (standalone foot windows survive).
     Mod+Ctrl+Alt+F hotkey-overlay-title="🔄 Restart foot server (closes footclient windows)" {

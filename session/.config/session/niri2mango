@@ -206,9 +206,9 @@ def parse_binds(write_scripts=False):
 def gen_env():
     out = [HDR]
     for f in ("settings/apps.kdl", "settings/misc.kdl"):
-        for m in re.finditer(r'(?m)^\s*(NIRI_[A-Z_]+)\s+"([^"]*)"', strip_comments((NIRI / f).read_text())):
+        for m in re.finditer(r'(?m)^\s*(WM_[A-Z_]+)\s+"([^"]*)"', strip_comments((NIRI / f).read_text())):
             out.append(f"env={m.group(1)},{m.group(2)}\n")
-    # XDG_CURRENT_DESKTOP stays "mango": session/init.sh and the portals pick by it.
+    # XDG_CURRENT_DESKTOP stays "mango": the portals and omarchy-wm pick by it.
     # greetd starts plain `mango` without a login shell (niri-session uses one), so mango would
     # miss ~/.local/bin, mise, Qt theme, fcitx: every `oq ...` bind and the shell would fail.
     import os, subprocess

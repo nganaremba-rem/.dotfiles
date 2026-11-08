@@ -11,31 +11,31 @@ Super+Alt+G                       📍 Pin window to every tag	toggleglobal
 Super+Shift+Y                     ⬆️ Keep window always on top	toggleoverlay
 Super+Alt+apostrophe              📁 Yazi scratchpad (reused window)	toggle_named_scratchpad,scratchpad-yazi,none,footclient --app-id=scratchpad-yazi -e yazi
 Super+F2                          🎈 Float or tile every window on this tag	toggle_all_floating
-Super+Return                      💻 Terminal	$NIRI_TERMINAL
-Super+Alt+Return                  💻 Terminal + tmux	$NIRI_TERMINAL_RUN tmux
+Super+Return                      💻 Terminal	$WM_TERMINAL
+Super+Alt+Return                  💻 Terminal + tmux	$WM_TERMINAL_RUN tmux
 Super+Ctrl+Return                 💻 Terminal + herdr session	~/.config/herdr/session-picker.sh open default
 Super+Slash                       👻 Ghostty	ghostty
-Super+N                           📝 Neovim	$NIRI_TERMINAL_RUN $NIRI_EDITOR
-Super+B                           🌐 Browser	$NIRI_BROWSER --new-window
-Super+E                           📁 File manager	$NIRI_FILE_MANAGER
-Super+Alt+B                       ⌨️ Vim browser (vimb)	$NIRI_VIM_BROWSER
-Super+Alt+F                         Yazi	$NIRI_TERMINAL_RUN yazi
-Super+Space                       🔎 Menu (apps, setup, system…)	$NIRI_LAUNCHER
+Super+N                           📝 Neovim	$WM_TERMINAL_RUN $WM_EDITOR
+Super+B                           🌐 Browser	$WM_BROWSER --new-window
+Super+E                           📁 File manager	$WM_FILE_MANAGER
+Super+Alt+B                       ⌨️ Vim browser (vimb)	$WM_VIM_BROWSER
+Super+Alt+F                         Yazi	$WM_TERMINAL_RUN yazi
+Super+Space                       🔎 Menu (apps, setup, system…)	$WM_LAUNCHER
 Alt+Space                         🚀 App launcher (rofi)	rofi -show drun
 Super+Shift+Return                🚀 App launcher (rofi)	rofi -show drun
 Alt+W                             🪟 Open windows	rofi -show window
 Super+Ctrl+E                      😀 Emoji picker	oq omarchy-menu-emoji
 Super+Alt+U                       🚀 Internet speed test	oq omarchy-shell shell summon omarchy.speedtest
 Super+P                           🔍 Web search	oq omarchy-shell shell summon rem.websearch
-Super+Shift+T                     📊 btop	$NIRI_TERMINAL --app-id=btop -- btop
-Super+Ctrl+T                      📈 RemTop	$NIRI_TERMINAL remtop
-Super+D                           ✅ Todo (taskwarrior-tui)	$NIRI_TERMINAL_RUN taskwarrior-tui
-Super+Ctrl+Alt+V                  🔊 Sound mixer (wiremix)	$NIRI_TERMINAL_RUN wiremix
-Super+Ctrl+Alt+W                  📶 Wi-Fi (wlctl)	rfkill unblock wifi && $NIRI_TERMINAL_RUN wlctl
-Super+Ctrl+Alt+Return             🤖 Claude Code	$NIRI_TERMINAL_RUN claude
-Super+Ctrl+Alt+Shift+Return       ⚠️ Claude Code (bypass permissions)	$NIRI_TERMINAL_RUN claude --dangerously-skip-permissions
-Super+Ctrl+Alt+I                  🤖 Codex	~/.config/mango/cmds/809cd6076d.sh
-Super+Ctrl+Alt+Shift+I            ⚠️ Codex (bypass approvals + sandbox)	~/.config/mango/cmds/3f8ac4c728.sh
+Super+Shift+T                     📊 btop	$WM_TERMINAL --app-id=btop -- btop
+Super+Ctrl+T                      📈 RemTop	$WM_TERMINAL remtop
+Super+D                           ✅ Todo (taskwarrior-tui)	$WM_TERMINAL_RUN taskwarrior-tui
+Super+Ctrl+Alt+V                  🔊 Sound mixer (wiremix)	$WM_TERMINAL_RUN wiremix
+Super+Ctrl+Alt+W                  📶 Wi-Fi (wlctl)	rfkill unblock wifi && $WM_TERMINAL_RUN wlctl
+Super+Ctrl+Alt+Return             🤖 Claude Code	$WM_TERMINAL_RUN claude
+Super+Ctrl+Alt+Shift+Return       ⚠️ Claude Code (bypass permissions)	$WM_TERMINAL_RUN claude --dangerously-skip-permissions
+Super+Ctrl+Alt+I                  🤖 Codex	~/.config/mango/cmds/f5cb30e105.sh
+Super+Ctrl+Alt+Shift+I            ⚠️ Codex (bypass approvals + sandbox)	~/.config/mango/cmds/1e7df6a228.sh
 Super+Alt+I                       🧰 REMTUI	~/.local/bin/remtui
 Super+Ctrl+V                      📋 Clipboard history	oq omarchy-shell shell summon omarchy.clipboard
 Super+Ctrl+Alt+B                  🖼️ Wallpapers	oq wallpaper-pick
@@ -43,19 +43,19 @@ Super+Alt+T                       🈂️ Screen translate (OCR)	screen-translat
 Super+Ctrl+X                      🎙️ Voxtype dictation	voxtype record toggle
 Super+Ctrl+N                      🌙 Night light	~/bin/arch/toggle-gammastep
 Super+Ctrl+Alt+A                  🎞️ Animation curve picker	niri-curve-pick
-Super+Alt+C                       🤖 Claude	$NIRI_BROWSER --app=https://claude.ai/chat
-Super+A                           🤖 ChatGPT	$NIRI_BROWSER --app=https://chatgpt.com
-Super+Alt+P                       🔍 Perplexity	$NIRI_BROWSER --app=https://perplexity.ai/
-Super+Shift+E                     📧 Gmail	$NIRI_BROWSER --app=https://mail.google.com/mail/?authuser=nganaremba@gmail.com
-Super+Ctrl+Shift+E                📧 Gmail	$NIRI_BROWSER --app=https://mail.google.com/mail/?authuser=rem_s@indiasolarwarehousing.jp
-Super+Shift+G                     💬 WhatsApp	$NIRI_BROWSER --app=https://web.whatsapp.com
-Super+X                           🐦 X	$NIRI_BROWSER --app=https://x.com
-Super+Ctrl+Shift+C                  Chat	$NIRI_BROWSER --app=https://chat.google.com/?authuser=rem_s@indiasolarwarehousing.jp
-Super+Y                           ▶️ YouTube	$NIRI_BROWSER --app=https://youtube.com
+Super+Alt+C                       🤖 Claude	$WM_BROWSER --app=https://claude.ai/chat
+Super+A                           🤖 ChatGPT	$WM_BROWSER --app=https://chatgpt.com
+Super+Alt+P                       🔍 Perplexity	$WM_BROWSER --app=https://perplexity.ai/
+Super+Shift+E                     📧 Gmail	$WM_BROWSER --app=https://mail.google.com/mail/?authuser=nganaremba@gmail.com
+Super+Ctrl+Shift+E                📧 Gmail	$WM_BROWSER --app=https://mail.google.com/mail/?authuser=rem_s@indiasolarwarehousing.jp
+Super+Shift+G                     💬 WhatsApp	$WM_BROWSER --app=https://web.whatsapp.com
+Super+X                           🐦 X	$WM_BROWSER --app=https://x.com
+Super+Ctrl+Shift+C                  Chat	$WM_BROWSER --app=https://chat.google.com/?authuser=rem_s@indiasolarwarehousing.jp
+Super+Y                           ▶️ YouTube	$WM_BROWSER --app=https://youtube.com
 Super+Alt+Y                       📺 remtube (YouTube in mpv)	/home/rem/.local/bin/remtube
 Super+Alt+D                       ⬇️ Download picker (video/audio)	/home/rem/.local/bin/ytdl-pick
-Super+Alt+N                       🎬 Netflix	$NIRI_BROWSER --app=https://netflix.com
-Super+Alt+H                       🎬 Hotstar	$NIRI_BROWSER --app=https://hotstar.com
+Super+Alt+N                       🎬 Netflix	$WM_BROWSER --app=https://netflix.com
+Super+Alt+H                       🎬 Hotstar	$WM_BROWSER --app=https://hotstar.com
 Super+O                           Toggle overview;	toggleoverview
 Super+W                           Close window;	smartkillclient
 Super+Left                        Focus column left;	focusdir,left
@@ -170,7 +170,7 @@ Super+Ctrl+Alt+L                  💤 Suspend	systemctl suspend
 Super+Delete                      ⏻ Power menu	wlogout
 Super+Shift+P                     Power off monitors;	niri msg action power-off-monitors
 Ctrl+Alt+Delete                   Quit;	quit
-Super+Shift+N                     foot -e $NIRI_EDITOR ~/.config/niri	foot -e $NIRI_EDITOR ~/.config/niri
+Super+Shift+N                     foot -e $WM_EDITOR ~/.config/niri	foot -e $WM_EDITOR ~/.config/niri
 Super+Ctrl+Alt+F                  🔄 Restart foot server (closes footclient windows)	systemctl --user restart foot-server.service
 Alt+Tab                           Next window	switcher,all_tag_next
 Alt+Shift+Tab                     Previous window	switcher,all_tag_prev

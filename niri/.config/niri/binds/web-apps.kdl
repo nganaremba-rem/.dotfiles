@@ -1,22 +1,22 @@
-// 🌐 Web apps — sites opened as their own app window in $NIRI_BROWSER (settings/apps.kdl).
+// 🌐 Web apps — sites opened as their own app window in $WM_BROWSER (settings/apps.kdl).
 
 binds {
     // ── 🤖 AI ────────────────────────────────────────────────────────────────
-    Mod+Alt+C    hotkey-overlay-title="🤖 Claude"       { spawn-sh "$NIRI_BROWSER --app=https://claude.ai/chat"; }
-    Mod+A        hotkey-overlay-title="🤖 ChatGPT"      { spawn-sh "$NIRI_BROWSER --app=https://chatgpt.com"; }
-    Mod+Alt+P    hotkey-overlay-title="🔍 Perplexity"   { spawn-sh "$NIRI_BROWSER --app=https://perplexity.ai/"; }
+    Mod+Alt+C    hotkey-overlay-title="🤖 Claude"       { spawn-sh "$WM_BROWSER --app=https://claude.ai/chat"; }
+    Mod+A        hotkey-overlay-title="🤖 ChatGPT"      { spawn-sh "$WM_BROWSER --app=https://chatgpt.com"; }
+    Mod+Alt+P    hotkey-overlay-title="🔍 Perplexity"   { spawn-sh "$WM_BROWSER --app=https://perplexity.ai/"; }
 
     // ── 💬 Communication ─────────────────────────────────────────────────────
-    Mod+Shift+E  hotkey-overlay-title="📧 Gmail"        { spawn-sh "$NIRI_BROWSER --app=https://mail.google.com/mail/?authuser=nganaremba@gmail.com"; }
-    Mod+Ctrl+Shift+E  hotkey-overlay-title="📧 Gmail"        { spawn-sh "$NIRI_BROWSER --app=https://mail.google.com/mail/?authuser=rem_s@indiasolarwarehousing.jp"; }
-    Mod+Shift+G  hotkey-overlay-title="💬 WhatsApp"     { spawn-sh "$NIRI_BROWSER --app=https://web.whatsapp.com"; }
-    Mod+X        hotkey-overlay-title="🐦 X"            { spawn-sh "$NIRI_BROWSER --app=https://x.com"; }
-    Mod+Ctrl+Shift+C    hotkey-overlay-title="  Chat"        { spawn-sh "$NIRI_BROWSER --app=https://chat.google.com/?authuser=rem_s@indiasolarwarehousing.jp"; }
+    Mod+Shift+E  hotkey-overlay-title="📧 Gmail"        { spawn-sh "$WM_BROWSER --app=https://mail.google.com/mail/?authuser=nganaremba@gmail.com"; }
+    Mod+Ctrl+Shift+E  hotkey-overlay-title="📧 Gmail"        { spawn-sh "$WM_BROWSER --app=https://mail.google.com/mail/?authuser=rem_s@indiasolarwarehousing.jp"; }
+    Mod+Shift+G  hotkey-overlay-title="💬 WhatsApp"     { spawn-sh "$WM_BROWSER --app=https://web.whatsapp.com"; }
+    Mod+X        hotkey-overlay-title="🐦 X"            { spawn-sh "$WM_BROWSER --app=https://x.com"; }
+    Mod+Ctrl+Shift+C    hotkey-overlay-title="  Chat"        { spawn-sh "$WM_BROWSER --app=https://chat.google.com/?authuser=rem_s@indiasolarwarehousing.jp"; }
 
     // ── 🎬 Video ─────────────────────────────────────────────────────────────
-    Mod+Y        hotkey-overlay-title="▶️ YouTube"       { spawn-sh "$NIRI_BROWSER --app=https://youtube.com"; }
+    Mod+Y        hotkey-overlay-title="▶️ YouTube"       { spawn-sh "$WM_BROWSER --app=https://youtube.com"; }
     Mod+Alt+Y    hotkey-overlay-title="📺 remtube (YouTube in mpv)" { spawn "/home/rem/.local/bin/remtube"; }
     Mod+Alt+D    hotkey-overlay-title="⬇️ Download picker (video/audio)" { spawn "/home/rem/.local/bin/ytdl-pick"; }
-    Mod+Alt+N    hotkey-overlay-title="🎬 Netflix"      { spawn-sh "$NIRI_BROWSER --app=https://netflix.com"; }
-    Mod+Alt+H    hotkey-overlay-title="🎬 Hotstar"      { spawn-sh "$NIRI_BROWSER --app=https://hotstar.com"; }
+    Mod+Alt+N    hotkey-overlay-title="🎬 Netflix"      { spawn-sh "$WM_BROWSER --app=https://netflix.com"; }
+    Mod+Alt+H    hotkey-overlay-title="🎬 Hotstar"      { spawn-sh "$WM_BROWSER --app=https://hotstar.com"; }
 }

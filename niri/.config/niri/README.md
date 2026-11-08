@@ -7,7 +7,7 @@ together, in an order that matters (later values win).
 niri/
 ├── config.kdl              🧭 entry point — includes only
 ├── settings/
-│   ├── apps.kdl            🎯 default apps ($NIRI_TERMINAL, $NIRI_BROWSER, …)
+│   ├── apps.kdl            🎯 default apps ($WM_TERMINAL, $WM_BROWSER, …)
 │   ├── input.kdl           ⌨️ keyboard repeat, touchpad, focus-follows-mouse
 │   ├── layout.kdl          📐 column widths, border, shadow, overview
 │   ├── animations.kdl      🎞️ springs and curves
@@ -35,13 +35,13 @@ Edit **one line** in `settings/apps.kdl`; every keybind follows on save:
 
 | Variable | Used by |
 |---|---|
-| `NIRI_TERMINAL` | Mod+Return, scratchpad, btop, RemTop |
-| `NIRI_TERMINAL_RUN` | anything run *inside* a terminal (`-e`): tmux, nvim, todo, wiremix, Wi-Fi, Claude Code |
-| `NIRI_EDITOR` | Mod+N, Mod+Shift+N (edit this config) |
-| `NIRI_BROWSER` | Mod+B and every web app in `binds/web-apps.kdl` |
-| `NIRI_VIM_BROWSER` | Mod+Alt+B |
-| `NIRI_FILE_MANAGER` | Mod+E |
-| `NIRI_LAUNCHER` | Mod+Space |
+| `WM_TERMINAL` | Mod+Return, scratchpad, btop, RemTop |
+| `WM_TERMINAL_RUN` | anything run *inside* a terminal (`-e`): tmux, nvim, todo, wiremix, Wi-Fi, Claude Code |
+| `WM_EDITOR` | Mod+N, Mod+Shift+N (edit this config) |
+| `WM_BROWSER` | Mod+B and every web app in `binds/web-apps.kdl` |
+| `WM_VIM_BROWSER` | Mod+Alt+B |
+| `WM_FILE_MANAGER` | Mod+E |
+| `WM_LAUNCHER` | Mod+Space |
 
 niri has no config variables; these are environment variables niri passes to what it
 spawns, read with `spawn-sh "$NIRI_…"`. They're `NIRI_`-prefixed so they don't change
