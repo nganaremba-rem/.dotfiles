@@ -1,0 +1,110 @@
+#!/bin/bash
+
+# wm - one entry point for compositor-specific actions (Hyprland, niri, mango).
+#
+#   wm name                 print the running compositor: hypr | niri | mango
+#   wm dpms off|on          screens off (power save, outputs stay alive) or back on
+#   wm focused-output       print the name of the focused output
+#   wm lid close|open|sync  react to the laptop lid; sync follows the real lid state
+#   wm self-test            check that every backend implements the full contract
+#
+# Scripts never call hyprctl, niri msg or mmsg themselves: they call wm, and the
+# per-compositor code lives in ../lib/wm/<name>.sh (contract: ../lib/wm/common.sh).
+
+set -euo pipefail
+
+readonly BACKENDS=(hypr niri mango)
+readonly CONTRACT=(backend_dpms_off backend_dpms_on backend_focused_output backend_lid_close backend_lid_open)
+lib_dir=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../lib/wm
+readonly lib_dir
+
+# shellcheck source=../lib/wm/common.sh
+source "$lib_dir/common.sh"
+
+usage() {
+  sed -n '3,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+  exit 2
+}
+
+# mango answers `niri msg` through a shim, so it is told apart by the socket name.
+detect() {
+  if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+    echo hypr
+  elif [[ ${NIRI_SOCKET:-} == "mango-shim" ]]; then
+    echo mango
+  elif [[ -n ${NIRI_SOCKET:-} ]]; then
+    echo niri
+  else
+    die "no compositor detected (not running inside Hyprland, niri or mango)"
+  fi
+}
+
+# Load <name>.sh and fail loudly if it breaks the contract.
+load_backend() {
+  local name=$1 function_name
+  [[ -r $lib_dir/$name.sh ]] || die "no backend for '$name'"
+  # shellcheck source=/dev/null
+  source "$lib_dir/$name.sh"
+  for function_name in "${CONTRACT[@]}"; do
+    declare -F "$function_name" >/dev/null || die "backend '$name' is missing $function_name"
+  done
+}
+
+# Make the laptop panel match the real lid. Safe to repeat: backends act only on a mismatch.
+lid_sync() {
+  if [[ $(lid_state) == "closed" ]]; then
+    backend_lid_close
+  else
+    backend_lid_open
+  fi
+}
+
+self_test() {
+  local name failed=0
+  for name in "${BACKENDS[@]}"; do
+    if (load_backend "$name") 2>/dev/null; then
+      echo "ok   $name"
+    else
+      echo "FAIL $name" >&2
+      failed=1
+    fi
+  done
+  return "$failed"
+}
+
+main() {
+  local command=${1:-}
+  case $command in
+    self-test) self_test; return ;;
+    "" | -h | --help) usage ;;
+  esac
+
+  local name
+  name=$(detect)
+  case $command in
+    name) echo "$name"; return ;;
+  esac
+
+  load_backend "$name"
+  case $command in
+    dpms)
+      case ${2:-} in
+        off) backend_dpms_off ;;
+        on) backend_dpms_on ;;
+        *) usage ;;
+      esac
+      ;;
+    focused-output) backend_focused_output ;;
+    lid)
+      case ${2:-} in
+        close) backend_lid_close ;;
+        open) backend_lid_open ;;
+        sync) lid_sync ;;
+        *) usage ;;
+      esac
+      ;;
+    *) usage ;;
+  esac
+}
+
+main "$@"

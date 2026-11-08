@@ -102,7 +102,7 @@ pacman -Qqem | grep -vx rembrowser > ~/.dotfiles/setup/aur.txt
 |---|---|---|
 | Window manager: keys, rules, layout, animations, startup | `niri/` | Split into `settings/`, `rules/`, `binds/`, `scripts/`. It has its own `README.md`. |
 | Bar and menu (Mod+Space) contents | `omarchy/` | `shell.json` is the bar, `extensions/omarchy-menu.jsonc` is the menu. Guide: `~/.config/omarchy/README.md`. |
-| What starts with the session | `niri/` (`settings/startup.kdl`), `session/`, `autostart/`, `uwsm/` | `session/init.sh` is the one idle/lock policy for all three compositors. |
+| What starts with the session | `niri/` (`settings/startup.kdl`), `wm/`, `autostart/`, `uwsm/` | `wm-idle` is the one idle/lock policy for all three compositors. |
 | Environment variables for the session | `environment/` | `~/.config/environment.d/` |
 | Lock screen, idle | `hyprlock/`, `swayidle/`, `swaylock/` | |
 | The other panel (DankMaterialShell) | `dms/`, `dms-shell/` | Still installed; `oq panel-switch dms` brings it back. |
@@ -148,31 +148,48 @@ Scripts that only niri uses are in `niri/.config/niri/scripts/`: `scratchpad`, `
 
 ## The three compositors
 
-You can log in to any of them from the greeter. niri is the source of truth; the others follow it.
+You can log in to niri, mango or Hyprland from the greeter. Each has one folder for its own config, and one small package, `wm/`, holds everything that has to know which compositor is running.
+
+```
+niri/    config you edit (the source of truth: keys, rules, apps, startup)
+mango/   generated from niri by mango-from-niri; only bind.tail.conf and config.conf are hand-written
+hypr/    config you edit (Hyprland)
+wm/      the shared tool, three commands:
+├── .local/bin/wm               do one thing on whatever compositor is running
+├── .local/bin/wm-idle          lock and screen-off policy, started by each compositor
+└── .local/lib/wm/
+    ├── common.sh               the contract every backend follows
+    ├── hypr.sh  niri.sh  mango.sh      one file per compositor
+```
 
 | | niri | mango | Hyprland |
 |---|---|---|---|
-| Config you edit | `niri/.config/niri/` | `mango/.config/mango/bind.tail.conf` and `config.conf` only | `hypr/.config/hypr/` |
+| Config you edit | `niri/.config/niri/` | `bind.tail.conf`, `config.conf` | `hypr/.config/hypr/` |
 | Generated, do not edit | `niri/.config/niri/dms/` (by the DMS panel) | `bind.conf`, `env.conf`, `monitor.conf`, `rules.conf`, `autostart.sh`, `keybinds.tsv` | nothing |
-| Login entry | `niri.desktop` → `niri-session` | `Mango (systemd)` → `mango-session`; plain `Mango` starts bare `mango` | `hyprland.desktop` / `hyprland-uwsm.desktop` |
-| Idle and lock | `session/init.sh` (same for all three) | same | same |
+| Login entry | `niri.desktop` → `niri-session` | `Mango (systemd)` → `mango-session`; plain `Mango` starts bare `mango` | `hyprland.desktop`, `hyprland-uwsm.desktop` |
+| Starts `wm-idle` | `niri/.../settings/startup.kdl` | generated `autostart.sh` | `exec-once` in `hyprland.conf` |
 
-**mango follows niri.** After you edit the niri config, run `~/.config/session/niri2mango --write`. It rewrites the generated mango files. It is safe to run twice (it gives the same result). Put mango-only keys in `bind.tail.conf`.
+**mango follows niri.** After you edit the niri config, run `mango-from-niri --write`. It rewrites the generated mango files. Running it twice gives the same result. Put mango-only keys in `bind.tail.conf`.
 
-**One script knows the compositor.** Anything that must do something compositor-specific calls `omarchy-wm` (in the shell checkout, `bin/omarchy-wm`):
+**`wm` is the only place that knows the compositor.**
 
 | Command | What it does |
 |---|---|
-| `omarchy-wm name` | prints `hypr`, `niri` or `mango` |
-| `omarchy-wm dpms off\|on` | screens off and on (power save; the outputs stay alive) |
-| `omarchy-wm focused-output` | name of the focused screen |
-| `omarchy-wm lid close\|open\|sync` | laptop panel follows the lid (mango only; the others do it themselves) |
+| `wm name` | prints `hypr`, `niri` or `mango` |
+| `wm dpms off\|on` | screens off and on (power save; the outputs stay alive) |
+| `wm focused-output` | name of the focused screen |
+| `wm lid close\|open\|sync` | laptop panel follows the lid (mango only; the others do it themselves) |
+| `wm self-test` | checks that every backend has all the functions it must have |
 
-To support a new action, add one `case` to `omarchy-wm`, then call it from the script. Do not call `hyprctl`, `niri msg` or `mmsg` from other scripts.
+Errors are plain: `wm` exits with 1 when something fails (for example, no compositor found), and with 2 when you call it wrongly.
 
-**Never use `wlr-randr --output X --off` to blank a screen.** It removes the screen from Wayland, and the lock screen then has nothing to draw on after resume (black screen). `omarchy-wm dpms` is the safe way.
+**Add a new action.** Add one `backend_<action>` function to `common.sh`'s list and to each of the three backend files, add the word to the `case` in `wm`, then run `wm self-test`. Other scripts must not call `hyprctl`, `niri msg` or `mmsg`; they call `wm`.
 
-**Variable names.** `WM_TERMINAL`, `WM_BROWSER`, `WM_EDITOR` and friends are the default apps for every compositor. `NIRI_SOCKET` is the only `NIRI_` name left: niri sets it, and `omarchy-wm` uses it to tell mango apart (mango sets it to `mango-shim`).
+**Add a new compositor.** Write `<name>.sh` in `wm/.local/lib/wm/` with the five functions listed in `common.sh`, and teach `detect` in `wm` how to recognise it. `wm self-test` tells you if a function is missing.
+
+**Never use `wlr-randr --output X --off` to blank a screen.** It removes the screen from Wayland, and the lock screen then has nothing to draw on after resume (black screen). `wm dpms` is the safe way.
+
+**Variable names.** `WM_TERMINAL`, `WM_BROWSER`, `WM_EDITOR` and friends are the default apps for every compositor. `NIRI_SOCKET` is the only `NIRI_` name left: niri sets it, and `wm` uses it to tell mango apart (mango sets it to `mango-shim`).
 
 ## The desktop shell
 

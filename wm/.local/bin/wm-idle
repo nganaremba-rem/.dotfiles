@@ -1,0 +1,34 @@
+#!/bin/bash
+
+# wm-idle - idle and lock policy for Hyprland, niri and mango. Each compositor
+# starts it once at login.
+#
+#   5 min       lock the screen
+#   5 min 10 s  screens off (back on at the first input)
+#   before sleep  lock
+#
+# Which compositor is running, and how it switches screens off, is wm's job.
+
+set -euo pipefail
+
+# One idle daemon per session.
+if pgrep -x swayidle >/dev/null; then
+  exit 0
+fi
+
+# When the shell panel is in use (panel-switch sets this flag), its own idle
+# timer locks and blanks the screen, so swayidle only locks before sleep. Running
+# both idle lockers at once makes them race for the session lock; sleep-lock
+# waits until the lock screen is really up, so the desktop never shows on wake.
+# Hyprland does not run the shell panel, so it always uses hyprlock.
+shell_panel_flag="$HOME/.local/state/omarchy/toggles/shell-panel"
+if [[ -f $shell_panel_flag && $(wm name) != "hypr" ]]; then
+  exec swayidle -w before-sleep 'oq omarchy-system-sleep-lock'
+fi
+
+lock_command='pgrep -x hyprlock >/dev/null || hyprlock'
+
+exec swayidle \
+  timeout 300 "$lock_command" \
+  timeout 310 'wm dpms off' resume 'wm dpms on' \
+  before-sleep "$lock_command"

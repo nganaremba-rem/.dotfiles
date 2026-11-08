@@ -1,0 +1,62 @@
+From 651e8b9b9d741f2d402200fd9533fc600b09329f Mon Sep 17 00:00:00 2001
+From: nganaremba-rem <ngancloverr+remkugithub@gmail.com>
+Date: Sun, 8 Nov 2026 14:47:49 +0530
+Subject: [PATCH 25/25] dpms, focused output and lid go through the wm command
+
+The shell's display scripts no longer call hyprctl or niri msg for these;
+wm (dotfiles) picks the compositor. The DPMS wake is no longer skipped on
+niri and mango, and on mango the laptop panel follows the lid.
+---
+ bin/omarchy-brightness-display              | 8 ++------
+ niri/bin/omarchy-hyprland-monitor-clamshell | 8 ++++----
+ niri/bin/omarchy-hyprland-monitor-focused   | 4 ++--
+ 3 files changed, 8 insertions(+), 12 deletions(-)
+
+diff --git a/bin/omarchy-brightness-display b/bin/omarchy-brightness-display
+index 5a3e534..b577f06 100755
+--- a/bin/omarchy-brightness-display
++++ b/bin/omarchy-brightness-display
+@@ -85,14 +85,10 @@ fi
+ step="$1"
+ 
+ if [[ $step == "off" ]]; then
+-  hyprctl dispatch 'hl.dsp.dpms({ action = "disable" })' >/dev/null 2>&1
++  wm dpms off
+   exit 0
+ elif [[ $step == "on" ]]; then
+-  # Skip the dispatch when every active display is already lit: a redundant
+-  # DPMS enable right after system resume forces another modeset, which blanks
+-  # the panel for a beat (visible flash at the unlock screen).
+-  hyprctl monitors -j 2>/dev/null | jq -e '[.[] | select(.disabled == false)] | length > 0 and all(.dpmsStatus)' >/dev/null 2>&1 && exit 0
+-  hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })' >/dev/null 2>&1
++  wm dpms on
+   exit 0
+ fi
+ 
+diff --git a/niri/bin/omarchy-hyprland-monitor-clamshell b/niri/bin/omarchy-hyprland-monitor-clamshell
+index f1855ad..babe550 100755
+--- a/niri/bin/omarchy-hyprland-monitor-clamshell
++++ b/niri/bin/omarchy-hyprland-monitor-clamshell
+@@ -1,6 +1,6 @@
+ #!/bin/bash
+ 
+-# niri stand-in: nothing to do. niri turns the laptop panel off and on with the
+-# lid by itself. The upstream script rewrites Hyprland monitor rules, and it
+-# runs on every wake, including each key press on the lock screen.
+-exit 0
++# niri/mango stand-in. The upstream script rewrites Hyprland monitor rules and runs on
++# every wake, including each key press on the lock screen. Here the laptop panel
++# just follows the lid; wm only acts on a mismatch.
++exec wm lid sync
+diff --git a/niri/bin/omarchy-hyprland-monitor-focused b/niri/bin/omarchy-hyprland-monitor-focused
+index 59f1ef6..bdfeb5a 100755
+--- a/niri/bin/omarchy-hyprland-monitor-focused
++++ b/niri/bin/omarchy-hyprland-monitor-focused
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+ 
+-# niri stand-in: name of the focused output.
++# niri/mango stand-in: name of the focused output.
+ 
+-niri msg -j focused-output | jq -r '.name // empty'
++exec wm focused-output
