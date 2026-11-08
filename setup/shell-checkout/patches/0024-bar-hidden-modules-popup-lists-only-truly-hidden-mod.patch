@@ -1,7 +1,7 @@
 From 4f96abe74380a9cbb53ef4d1cfb0be6e772ce1f8 Mon Sep 17 00:00:00 2001
 From: nganaremba-rem <ngancloverr+remkugithub@gmail.com>
 Date: Fri, 16 Oct 2026 20:28:52 +0530
-Subject: [PATCH 24/24] bar: hidden-modules popup lists only truly hidden
+Subject: [PATCH 24/25] bar: hidden-modules popup lists only truly hidden
  modules and rows are clickable
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
