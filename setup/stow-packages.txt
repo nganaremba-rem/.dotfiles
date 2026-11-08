@@ -22,6 +22,7 @@ git
 gtk
 heliscroll
 herdr
+hypr
 hyprland-preview-share-picker
 hyprlock
 imv
