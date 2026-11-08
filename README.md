@@ -154,7 +154,11 @@ You can log in to niri, mango or Hyprland from the greeter. Each has one folder 
 niri/    config you edit (the source of truth: keys, rules, apps, startup)
 mango/   generated from niri by mango-from-niri; only bind.tail.conf and config.conf are hand-written
 hypr/    config you edit (Hyprland)
-wm/      the shared tool, three commands:
+wm/      the one place for everything shared:
+├── .config/wm/
+│   ├── apps.toml  monitors.toml  autostart.toml     compositors read these
+│   └── terminal.toml                                foot, kitty, alacritty, ghostty read this
+├── .local/bin/wm-sync          writes each program's own config from the files above
 ├── .local/bin/wm               do one thing on whatever compositor is running
 ├── .local/bin/wm-idle          lock and screen-off policy, started by each compositor
 └── .local/lib/wm/
@@ -162,12 +166,19 @@ wm/      the shared tool, three commands:
     ├── hypr.sh  niri.sh  mango.sh      one file per compositor
 ```
 
+**One source for what is shared.** Default apps, screens, programs started at login, and the
+terminal look are each written once, in `wm/.config/wm/*.toml`. Run `wm-sync` and it writes the
+file every compositor and terminal reads (they are marked `GENERATED`; do not edit them).
+`wm-sync --check` tells you if anything is out of date. Keybindings and window rules are not
+neutral yet: niri's files are the source, mango is generated from them, Hyprland is hand-written.
+AI agents: read [AGENTS.md](AGENTS.md).
+
 | | niri | mango | Hyprland |
 |---|---|---|---|
-| Config you edit | `niri/.config/niri/` | `bind.tail.conf`, `config.conf` | `hypr/.config/hypr/` |
-| Generated, do not edit | `niri/.config/niri/dms/` (by the DMS panel) | `bind.conf`, `env.conf`, `monitor.conf`, `rules.conf`, `autostart.sh`, `keybinds.tsv` | nothing |
+| Config you edit | `niri/.config/niri/` (keys, rules, layout) | `bind.tail.conf`, `config.conf` | `hypr/.config/hypr/hyprland.conf` |
+| Generated, do not edit | `settings/apps.kdl`, `settings/startup.kdl`, `dms/outputs.kdl` (by `wm-sync`); the rest of `dms/` (by the DMS panel) | `bind.conf`, `env.conf`, `monitor.conf`, `rules.conf`, `autostart.sh`, `keybinds.tsv` (by `mango-from-niri`) | `wm-generated.conf` (by `wm-sync`) |
 | Login entry | `niri.desktop` → `niri-session` | `Mango (systemd)` → `mango-session`; plain `Mango` starts bare `mango` | `hyprland.desktop`, `hyprland-uwsm.desktop` |
-| Starts `wm-idle` | `niri/.../settings/startup.kdl` | generated `autostart.sh` | `exec-once` in `hyprland.conf` |
+| Starts `wm-idle` | `autostart.toml` → `startup.kdl` | `autostart.toml` → niri → `autostart.sh` | `autostart.toml` → `wm-generated.conf` |
 
 **mango follows niri.** After you edit the niri config, run `mango-from-niri --write`. It rewrites the generated mango files. Running it twice gives the same result. Put mango-only keys in `bind.tail.conf`.
 
