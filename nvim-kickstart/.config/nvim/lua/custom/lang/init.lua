@@ -11,6 +11,8 @@
 --    format_on_save_fts() -> { ft = true }              (conform format-on-save)
 --    mason_ensure()       -> { 'pkg', ... }             (mason-tool-installer)
 --    ensure_for_ft(ft)    -> installs missing Mason pkgs for a filetype, once
+--    filetype_extensions()-> { ext = ft }               (vim.filetype.add)
+--    auto_lsp(ft)         -> LSP for a filetype the registry does not know
 --    tasks_for_ft(ft,buf) -> { run=, build=, test=, file=, serve= } (overseer)
 --    task_fts()           -> { ft, ... } that declare any task
 --    project_root(buf)    -> detected root dir for the buffer
@@ -355,6 +357,110 @@ function M.ensure_for_ft(ft)
   else
     install_missing()
   end
+end
+
+-- Extra extension → filetype mappings declared by registry entries.
+function M.filetype_extensions()
+  local map = {}
+  for _, entry in pairs(registry) do
+    for ext, ft in pairs(entry.extensions or {}) do
+      map[ext] = ft
+    end
+  end
+  return map
+end
+
+-- ── Automatic LSP for filetypes the registry does not cover ──────────────────
+-- nvim-lspconfig ships a config (lsp/<name>.lua) for hundreds of servers, each
+-- with its filetypes. For an unknown filetype: one Mason-installable candidate
+-- → install and enable it; several → ask once with vim.ui.select. The choice
+-- is remembered in stdpath('data')/lang-auto.json, so later sessions enable it
+-- without asking. To make it permanent and shareable, copy the choice into
+-- custom/languages.lua.
+local auto_file = vim.fn.stdpath 'data' .. '/lang-auto.json'
+local auto_seen = {}
+
+local function auto_read()
+  local f = io.open(auto_file, 'r')
+  if not f then return {} end
+  local ok, data = pcall(vim.json.decode, f:read '*a')
+  f:close()
+  return ok and type(data) == 'table' and data or {}
+end
+
+local function auto_write(data)
+  local f = io.open(auto_file, 'w')
+  if f then
+    f:write(vim.json.encode(data))
+    f:close()
+  end
+end
+
+local function registry_covers(ft)
+  for name, entry in pairs(registry) do
+    if vim.tbl_contains(entry_filetypes(name, entry), ft) then return true end
+    for _, settings in pairs(entry.lsp or {}) do
+      if type(settings) == 'table' and settings.filetypes and vim.tbl_contains(settings.filetypes, ft) then return true end
+    end
+  end
+  return false
+end
+
+-- Enable a server; install it with Mason first when its command is missing.
+local function auto_enable(server, ft)
+  local cfg = vim.lsp.config[server]
+  local cmd = cfg and type(cfg.cmd) == 'table' and cfg.cmd[1]
+  if cmd and vim.fn.executable(cmd) == 1 then return vim.lsp.enable(server) end
+  local ok, mr = pcall(require, 'mason-registry')
+  local pkg_name = server_to_mason(server)
+  if not ok or not mr.has_package(pkg_name) then return end
+  local pkg = mr.get_package(pkg_name)
+  if pkg:is_installed() then return vim.lsp.enable(server) end
+  vim.notify(('[lang] installing %s for %s'):format(pkg_name, ft))
+  pkg:install({}, function(success)
+    vim.schedule(function()
+      if success then
+        vim.lsp.enable(server) -- also attaches to buffers that are already open
+      else
+        vim.notify(('[lang] could not install %s'):format(pkg_name), vim.log.levels.WARN)
+      end
+    end)
+  end)
+end
+
+function M.auto_lsp(ft)
+  if ft == '' or auto_seen[ft] or registry_covers(ft) then return end
+  auto_seen[ft] = true
+
+  local chosen = auto_read()
+  if chosen[ft] then return auto_enable(chosen[ft], ft) end
+
+  local ok, mr = pcall(require, 'mason-registry')
+  local candidates = {}
+  for _, file in ipairs(vim.api.nvim_get_runtime_file('lsp/*.lua', true)) do
+    local server = vim.fn.fnamemodify(file, ':t:r')
+    local cfg = vim.lsp.config[server]
+    -- ≤ 4 filetypes = a server for THIS language (gopls and vtsls have 4). Servers
+    -- that claim 20+ filetypes (ast_grep, harper_ls, snyk_ls, …) are generic
+    -- add-ons, not a language's LSP; add them by hand in the registry if wanted.
+    if cfg and type(cfg.filetypes) == 'table' and #cfg.filetypes <= 4 and vim.tbl_contains(cfg.filetypes, ft) then
+      local cmd = type(cfg.cmd) == 'table' and cfg.cmd[1]
+      if (cmd and vim.fn.executable(cmd) == 1) or (ok and mr.has_package(server_to_mason(server))) then
+        candidates[#candidates + 1] = server
+      end
+    end
+  end
+  table.sort(candidates)
+  if #candidates == 0 then return end
+
+  local function pick(server)
+    if not server then return end
+    chosen[ft] = server
+    auto_write(chosen)
+    auto_enable(server, ft)
+  end
+  if #candidates == 1 then return pick(candidates[1]) end
+  vim.ui.select(candidates, { prompt = ('No LSP set up for "%s". Pick one to install:'):format(ft) }, pick)
 end
 
 return M

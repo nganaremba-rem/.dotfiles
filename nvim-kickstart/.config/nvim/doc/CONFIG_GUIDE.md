@@ -317,6 +317,27 @@ web = {
 | `mason_ensure()` | mason-tool-installer at startup (minus anything in `mason_exclude`) |
 | `ensure_for_ft(ft)` | on-demand Mason install the first time you open a filetype |
 | `tasks_for_ft(ft, buf)` | overseer `<leader>r…` |
+| `filetype_extensions()` | `vim.filetype.add` in `options.lua` (e.g. `.gs` → javascript) |
+| `auto_lsp(ft)` | a filetype with **no** registry entry: find a server in nvim-lspconfig's `lsp/*.lua`, Mason-install it, enable it |
+
+**Languages with no entry are still automatic.** The first time you open a
+filetype the registry does not know, `auto_lsp` looks for nvim-lspconfig servers
+that list that filetype (and at most 4 filetypes in total, so generic add-ons
+like `harper_ls` or `snyk_ls` are skipped). One candidate is installed at once;
+several give a picker. The choice is saved in
+`~/.local/share/nvim/lang-auto.json`; delete a line there to choose again.
+Treesitter parsers are already installed on demand by the FileType autocmd in
+`nvim-treesitter.lua`. A registry entry is still the way to add formatters,
+linters, tasks or server settings.
+
+**Google Apps Script (`.gs`).** `.gs` maps to javascript, so vtsls, eslint,
+treesitter and the formatters apply. All `.gs` files of one project share one
+global scope with no imports, and tsserver ignores the `.gs` extension, so on
+attach the vtsls block in `nvim-lspconfig.lua` loads every `.gs` file under the
+folder holding `appsscript.json` (or `.clasp.json`) and attaches it to the same
+client. Apps Script globals (`SpreadsheetApp`, …) need
+`@types/google-apps-script` in any parent `node_modules`:
+`npm i -D @types/google-apps-script` in the folder above your scripts.
 
 **Adding a language is therefore one registry entry and nothing else.**
 

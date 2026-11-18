@@ -27,6 +27,10 @@ vim.fn.mkdir(vim.fn.stdpath 'state' .. '/backup', 'p')
 vim.opt.autoread = true
 
 vim.opt.swapfile = false
+
+-- Extra file extensions from the language registry (e.g. .gs → javascript).
+-- Must run before any buffer is opened, so it lives here and not in a plugin.
+vim.filetype.add { extension = require('custom.lang').filetype_extensions() }
 -- Set <space> as the leader key
 -- See `:help mapleader`
 --  NOTE: Must happen before plugins are loaded (otherwise wrong leader will be used)

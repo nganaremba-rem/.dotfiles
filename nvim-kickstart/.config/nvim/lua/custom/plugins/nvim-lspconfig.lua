@@ -15,6 +15,7 @@ return {
   },
   config = function()
     local lang = require 'custom.lang'
+    local gs_roots = {} -- Apps Script roots whose .gs files are already attached (see vtsls block)
 
     -- Buffer-local setup that runs whenever any LSP attaches.
     vim.api.nvim_create_autocmd('LspAttach', {
@@ -72,6 +73,34 @@ return {
           end
         end
 
+        -- ── vtsls: Google Apps Script (.gs) projects ───────────────────────
+        --
+        -- All .gs files of an Apps Script project share ONE global scope, with
+        -- no imports. tsserver ignores the unknown .gs extension in jsconfig
+        -- `include`, so a function from another .gs file shows "Could not find
+        -- name" and go-to-definition finds nothing. Attaching every .gs file of
+        -- the project to the same client puts them all in one program.
+        -- The project root is the folder with appsscript.json (or .clasp.json).
+        -- Apps Script globals (SpreadsheetApp, …) come from @types/google-apps-script
+        -- in any ancestor node_modules, e.g. ~/work/appscripts/node_modules.
+        if client and client.name == 'vtsls' and vim.api.nvim_buf_get_name(event.buf):match '%.gs$' then
+          local root = vim.fs.root(event.buf, { 'appsscript.json', '.clasp.json' })
+          local key = root and (root .. '#' .. client.id)
+          if key and not gs_roots[key] then
+            gs_roots[key] = true
+            local files = vim.fs.find(function(name) return name:match '%.gs$' end, { path = root, type = 'file', limit = math.huge })
+            for _, file in ipairs(files) do
+              -- bufadd() makes an unlisted buffer, so these stay out of the buffer line.
+              local b = vim.fn.bufadd(file)
+              vim.fn.bufload(b)
+              -- Inside an autocmd, bufload() does not run filetype detection (autocmds
+              -- are not nested), and vtsls takes the languageId from 'filetype'.
+              if vim.bo[b].filetype == '' then vim.bo[b].filetype = 'javascript' end
+              if not vim.lsp.buf_is_attached(b, client.id) then vim.lsp.buf_attach_client(b, client.id) end
+            end
+          end
+        end
+
         -- Highlight references of the symbol under the cursor on CursorHold.
         if client and client:supports_method('textDocument/documentHighlight', event.buf) then
           local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
@@ -108,6 +137,8 @@ return {
       group = vim.api.nvim_create_augroup('lang-ensure-on-demand', { clear = true }),
       callback = function(event)
         lang.ensure_for_ft(event.match)
+        -- A filetype not in the registry: find a server for it automatically.
+        lang.auto_lsp(event.match)
       end,
     })
 

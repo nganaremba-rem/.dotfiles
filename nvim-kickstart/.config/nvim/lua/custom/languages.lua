@@ -9,6 +9,7 @@
 --  Entry shape (every field is optional — omit what you don't need):
 --    <name> = {
 --      filetypes  = { 'ft1', 'ft2' },  -- defaults to { <name> } if omitted
+--      extensions = { ext = 'ft' },    -- map extra file extensions to a filetype
 --      lsp        = { server_name = <settings table> },  -- settings: {} = defaults
 --      formatters = { 'fmt1', 'fmt2', stop_after_first = true },  -- conform syntax
 --      linters    = { 'linter1' },     -- nvim-lint syntax
@@ -164,6 +165,10 @@ return {
   -- Web stack: one entry owns JS/TS + the servers that span those filetypes.
   web = {
     filetypes = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' },
+    -- Google Apps Script files are plain JavaScript (V8). Neovim's default for
+    -- .gs is GrADS. Cross-file names and Apps Script types: see the vtsls
+    -- block in custom/plugins/nvim-lspconfig.lua.
+    extensions = { gs = 'javascript' },
     lsp = {
       vtsls = {
         filetypes = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' },
