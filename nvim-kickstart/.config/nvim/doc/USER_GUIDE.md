@@ -21,11 +21,12 @@ Read it once top to bottom. After that, jump to the cheat sheet at the end.
 8. [Running and building your project](#8-running-and-building-your-project)
 9. [Terminals inside Neovim](#9-terminals-inside-neovim)
 10. [Debugging](#10-debugging)
-11. [The AI part — Supermaven, Avante, and Claude Code](#11-the-ai-part)
+11. [The AI part — Supermaven (off) and Claude Code](#11-the-ai-part)
 12. [Everything else that is quietly helping you](#12-everything-else-that-is-quietly-helping-you)
 13. [Adding a new language](#13-adding-a-new-language)
 14. [When something breaks](#14-when-something-breaks)
 15. [The full cheat sheet](#15-the-full-cheat-sheet)
+16. [REST, database, notebooks, remote](#16-rest-database-notebooks-remote)
 
 ---
 
@@ -124,7 +125,7 @@ Shortcuts are grouped by their second letter. Learn the groups, not the individu
 | `d` | **D**ebug | breakpoints, step, continue |
 | `e` | *(no group)* | file explorer toggle |
 | `f` | **F**ind/replace | project-wide search & replace, Flutter |
-| `g` | **G**it | status, diff, blame, push, lazygit |
+| `g` | **G**it | status, diff, blame, push, lazygit, neogit panel |
 | `h` | Git **H**unk | stage/reset/preview individual changes |
 | `m` | Har**m**poon | bookmark files for instant jumping |
 | `r` | **R**un/build | run, build, test, dev server |
@@ -132,7 +133,12 @@ Shortcuts are grouped by their second letter. Learn the groups, not the individu
 | `t` | **T**erminal | open/switch/kill terminals |
 | `u` | **U**I toggle | wrap, blame, zen mode, AI on/off, undo tree |
 | `x` | Diagnostics | error lists |
-| `a` | **A**I | Avante AI assistant |
+| `k` | Claude Code | AI agent panel, send selection, accept/reject diffs |
+| `n` | Tests (**n**eotest) | run nearest/file/all, summary, debug a test |
+| `j` | **J**upyter | run notebook cells (molten) |
+| `o` | Rem**o**te | sshfs connect, remote find/grep, shell in a Docker container |
+| `R` | **R**EST | send HTTP requests from `.http` files (kulala) |
+| `D` | **D**atabase | database browser (dadbod-ui) |
 
 And a few important keys that do **not** start with Space:
 
@@ -396,6 +402,13 @@ Space g P   →  pull
 Space g B   →  open this file/line on GitHub in your browser
 ```
 
+### 7e. Neogit — `Space g n` — the VS Code Source Control panel
+
+A panel like VS Code's Source Control view: every changed file, stage/unstage with `s` /
+`u` (whole files or single hunks), `c c` to commit, `P` push, `F` pull, `b` branches,
+`Z` stash, `r` rebase. `Tab` folds a file open to show its diff; `?` lists every key.
+Diffs and merge conflicts open in Diffview. Lazygit stays on `Space g g`.
+
 ---
 
 ## 8. Running and building your project
@@ -477,8 +490,9 @@ scrollback and running process.
 
 ## 10. Debugging
 
-Plugin: **nvim-dap** with a UI. Real breakpoint debugging, like an IDE. Currently set up
-for Go out of the box; other languages need their debug adapter installed via Mason.
+Plugin: **nvim-dap** with a UI. Real breakpoint debugging, like an IDE. Set up for Go
+(delve) and Python (debugpy) out of the box; other languages need their debug adapter
+installed via Mason.
 
 ```
 Space d b   →  toggle a breakpoint on this line
@@ -497,243 +511,97 @@ Space d t   →  stop debugging
 `F5`. The program runs and freezes at that line. Panels open showing every variable's
 current value. `F10` walks forward one line at a time.
 
+### 10b. Tests — `Space n` (plugin: neotest)
+
+Like VS Code's Testing panel: a ✓ or ✗ appears next to each test after it runs.
+Works for **vitest, jest, Go, pytest, Rust (via cargo-nextest) and Dart/Flutter**.
+
+```
+Space n n   →  run the test under the cursor
+Space n f   →  run every test in this file
+Space n a   →  run every test in the project
+Space n l   →  run the last test again
+Space n d   →  DEBUG the test under the cursor (breakpoints work)
+Space n s   →  summary panel: a tree of all tests with pass/fail
+Space n o   →  output of the nearest test      Space n O  →  output panel
+Space n w   →  watch: re-run this file's tests on every save
+Space n x   →  stop
+]n / [n     →  jump to the next / previous FAILED test
+```
+
+**Example.** A test fails. `]n` jumps to it, `Space n o` shows why, `Space d b` puts a
+breakpoint inside, `Space n d` runs just that test in the debugger.
+
 ---
 
 ## 11. The AI part
 
-You have **two separate AI tools** doing two completely different jobs. This is the part
-you asked about most, so it is the most detailed section.
+Two AI tools are wired in. One is switched off on purpose.
 
-### 11a. Supermaven — the invisible autocomplete
+### 11a. Supermaven — inline autocomplete (switched OFF)
 
-**What it is:** an AI that predicts the next chunk of code as you type and shows it as
-faint grey "ghost text" ahead of your cursor. Exactly like GitHub Copilot or Cursor's
-inline suggestions. You have it on the **free tier**. It is extremely fast — suggestions
-appear as fast as you type.
+**What it is:** an AI that shows faint grey "ghost text" ahead of your cursor, like
+GitHub Copilot. **It is installed in config but disabled** (`enabled = false` in
+`lua/custom/plugins/ai/completion.lua`, since 2026-09-28). You chose to keep it off.
 
-**Where it is configured:** `lua/custom/plugins/ai/completion.lua`
+**To turn it back on:** open `lua/custom/plugins/ai/completion.lua`, set
+`enabled = true`, restart Neovim. lazy.nvim downloads it on that start.
 
-**How to use it:** you don't. It just runs. When you see grey text you like:
+When it is on:
 
 | Key | What it does |
 |---|---|
 | `Ctrl-j` | Accept the whole suggestion |
 | `Ctrl-l` | Accept just the next word |
 | `Ctrl-]` | Dismiss it |
-| `Space u a` | Turn ghost text off/on entirely |
+| `Space u a` | Turn ghost text off/on |
 
-**What it looks like:**
+**Why `Ctrl-j` and not `Tab`?** `Tab` accepts the normal completion menu. **Tab = the
+real completion menu, Ctrl-j = the AI guess.**
 
-```javascript
-function calculateTotal(items) {
-  return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-}
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-         this grey part is Supermaven guessing. Ctrl-j takes it.
-```
-
-**Why `Ctrl-j` and not `Tab`?** Because `Tab` already accepts the *normal* LSP completion
-menu. If both used Tab, you would never know which one you were getting. So:
-**Tab = the real completion menu, Ctrl-j = the AI guess.**
-
-**Swapping the provider.** Your config was built so this is a one-line change. Open
-`lua/custom/plugins/ai/completion.lua`, change line 19:
+**Swapping the provider** is one line in the same file:
 
 ```lua
-local PROVIDER = 'supermaven'   -- change to 'copilot' or 'codeium'
+local PROVIDER = 'supermaven'   -- or 'copilot' / 'codeium'
 ```
 
-Restart Neovim. Copilot needs a paid subscription and a one-time `:Copilot auth`.
-Codeium is free and needs `:Codeium Auth`. The keys stay identical either way.
+### 11b. Claude Code — `Space k` (plugin: claudecode.nvim)
 
-### 11b. Avante — the chat assistant that edits your code
-
-**What it is:** a clone of Cursor's AI sidebar, inside Neovim. You open a chat panel,
-describe what you want, and it replies — and when it proposes code changes, they appear
-as a **diff you accept or reject**, not as text you copy-paste.
-
-**Where it is configured:** `lua/custom/plugins/ai/avante.lua`
-
-**What model it uses:** Claude Opus 5, via the Anthropic API directly.
-
-**How it is paid for:** by your `ANTHROPIC_API_KEY` environment variable, which is
-already set in your `~/.zshrc`. This is **pay-per-token API billing** — every question
-costs money based on how much text goes in and out. Opus 5 is the flagship model:
-$5 per million input tokens, $25 per million output tokens.
-
-If you want it cheaper and faster, open `avante.lua` and change line 20:
-
-```lua
-local MODEL = 'claude-opus-5'    -- change to 'claude-sonnet-5'
-```
-
-**The keys (all start with `Space a`):**
+Claude Code runs as a full agent (reads and writes files, runs commands and tests, uses
+git). `claudecode.nvim` speaks the same protocol as the official VS Code extension, so
+Claude sees your selection and open files, and its edits arrive as **native diffs**.
 
 | Key | What it does |
 |---|---|
-| `Space a a` | **Ask** — open the chat and type a question |
-| `Space a t` | Toggle the sidebar open/closed |
-| `Space a e` | **Edit** — select code in visual mode first, then describe the change |
-| `Space a n` | Start a brand-new conversation |
-| `Space a f` | Focus the sidebar |
-| `Space a r` | Refresh / regenerate the answer |
-| `Space a c` | Add the current file to the AI's context |
-| `Space a B` | Add all open files to context |
-| `Space a h` | Browse your chat history |
-| `Space a ?` | Switch model |
-| `Space a S` | Stop generation |
+| `Space k c` | Toggle the Claude Code panel |
+| `Space k f` | Focus it |
+| `Space k r` | Resume an old session |
+| `Space k C` | Continue the last conversation |
+| `Space k m` | Pick the model |
+| `Space k b` | Add the current file to the context |
+| `Space k s` | Send the visual selection (visual mode) |
+| `Space k a` | Accept the proposed diff |
+| `Space k d` | Reject the proposed diff |
 
-**Inside the sidebar:**
+**Example.** Select a messy function with `V` and `j`, press `Space k s`, type
+`split this into two functions and add error handling`. The change opens as a diff;
+`Space k a` keeps it, `Space k d` drops it.
 
-| Key | What it does |
-|---|---|
-| `Enter` | Send your message (in normal mode) |
-| `Ctrl-s` | Send (from insert mode) |
-| `A` | Apply **all** the suggested changes |
-| `a` | Apply just the change at your cursor |
-| `Tab` | Switch between the input box and the response |
-| `@` | Add a file to the conversation |
-| `d` | Remove a file from the conversation |
-| `r` | Retry your last request |
-| `e` | Edit your last request |
-| `q` | Close |
+**No plugin needed either:** `Space t 5`, type `claude`, and `Alt-5` brings it back any
+time. When it opens a file for editing, it opens as a tab in *this* Neovim.
 
-**Full worked example.**
+**Removed on 2026-12-02: Avante.** It loaded on every start, took 779 MB on disk and
+needed a separate API bill. Claude Code covers the same job (chat + diffs) and more.
 
-You have a React component and you want it converted to TypeScript.
+### 11c. Quick comparison
 
-1. Open the file.
-2. Press `Space a c` — the file is now in the AI's context.
-3. Press `Space a a` — the chat panel opens on the right.
-4. Type: `Convert this component to TypeScript. Add proper prop types.` Press Enter.
-5. Claude replies. Its code changes appear as green/red diff blocks in your actual file.
-6. Read them. Press `A` to accept everything, or move to each one and press `a` to accept
-   selectively. Reject by just not applying.
-
-**Second example — editing a selection.**
-
-1. Visually select a messy function (press `V`, then `j` a few times).
-2. Press `Space a e`.
-3. Type: `split this into two smaller functions and add error handling`
-4. It rewrites just that selection as a diff.
-
-**Important:** Avante's inline auto-suggestions are deliberately turned **off**
-(`auto_suggestions = false`) because Supermaven already owns ghost text. Two AIs writing
-grey text over each other is a mess. One job, one owner.
-
-### 11c. Can you use Claude Code instead? Yes — three ways.
-
-You already have the `claude` CLI installed at `~/.local/bin/claude`.
-
----
-
-**Option 1 — Just run it in a terminal. Zero setup. Works today.**
-
-```
-Space t v        →  vertical terminal on the right
-claude           →  type this
-```
-
-That is genuinely it. You now have Claude Code in a side panel next to your code.
-
-And it works *better* here than in most setups, because of the `$EDITOR` autocmd in your
-config: when Claude Code (or git, or anything else) needs to open a file for editing, it
-opens as a **tab in this same Neovim** — not a nested editor inside a terminal inside
-your editor.
-
-To keep it around permanently, use a numbered slot:
-
-```
-Space t 5        →  terminal 5
-claude           →  start it once
-Alt-5            →  come back to it any time, conversation still alive
-```
-
-**Honest comparison:** Claude Code in a terminal is *more capable* than Avante. It reads
-and writes files itself, runs commands, runs your tests, uses git. Avante can only
-suggest diffs for files you hand it. What Claude Code lacks in the terminal is knowing
-your cursor position and your visual selection.
-
----
-
-**Option 2 — `coder/claudecode.nvim`, the proper integration.**
-
-This plugin speaks the same protocol as the official VS Code and JetBrains extensions.
-It gives Claude Code real editor awareness: your selection, your open files, and diffs
-that render natively in Neovim.
-
-It needs `snacks.nvim` — which you already have.
-
-Create `lua/custom/plugins/ai/claudecode.lua`:
-
-```lua
--- Claude Code, integrated. Uses the same WebSocket protocol as the official
--- VS Code / JetBrains extensions.
---
--- NOTE: default keymaps are <leader>a… which collides head-on with avante.
--- These are remapped to <leader>k… ("klaude") so both can coexist.
-return {
-  'coder/claudecode.nvim',
-  dependencies = { 'folke/snacks.nvim' },
-  opts = {},
-  keys = {
-    { '<leader>k', nil, desc = 'Claude Code' },
-    { '<leader>kc', '<cmd>ClaudeCode<cr>', desc = 'Toggle Claude Code' },
-    { '<leader>kf', '<cmd>ClaudeCodeFocus<cr>', desc = 'Focus Claude Code' },
-    { '<leader>kr', '<cmd>ClaudeCode --resume<cr>', desc = 'Resume session' },
-    { '<leader>kC', '<cmd>ClaudeCode --continue<cr>', desc = 'Continue conversation' },
-    { '<leader>km', '<cmd>ClaudeCodeSelectModel<cr>', desc = 'Select model' },
-    { '<leader>kb', '<cmd>ClaudeCodeAdd %<cr>', desc = 'Add current buffer' },
-    { '<leader>ks', '<cmd>ClaudeCodeSend<cr>', mode = 'v', desc = 'Send selection' },
-    { '<leader>ka', '<cmd>ClaudeCodeDiffAccept<cr>', desc = 'Accept diff' },
-    { '<leader>kd', '<cmd>ClaudeCodeDiffDeny<cr>', desc = 'Reject diff' },
-  },
-}
-```
-
-Then add the group label to `lua/custom/plugins/which-key.lua`, inside `spec`:
-
-```lua
-{ '<leader>k', group = 'Claude Code' },
-```
-
-Restart Neovim, and lazy.nvim installs it on first use.
-
-**How you would use it:** select a function visually, press `Space k s` to send it,
-describe the change in the Claude panel, and its edits arrive as diffs you accept with
-`Space k a`.
-
----
-
-**Option 3 — Replace Avante entirely.**
-
-If you find you prefer Claude Code, delete `lua/custom/plugins/ai/avante.lua`, run
-`:Lazy clean`, and then you are free to use `<leader>a…` for Claude Code's own defaults
-instead of the `<leader>k…` remap above.
-
-Reasons you might: one AI subscription instead of a second API bill; Claude Code can run
-your tests and use git; `avante` needs `make` to build on every update.
-
-Reasons you might not: Avante's sidebar is tuned for Neovim and its diff-apply flow
-(`A` / `a`) is very fast for small edits.
-
----
-
-**My recommendation:** start with **Option 1** today — it costs nothing to try, and one
-terminal split gets you 90% of the value. If you find yourself constantly copy-pasting
-selections into it, add **Option 2**. Keep Avante until you are sure, then decide.
-
-### 11d. Quick comparison table
-
-| | Supermaven | Avante | Claude Code (terminal) | claudecode.nvim |
-|---|---|---|---|---|
-| What | Ghost-text autocomplete | Chat sidebar with diffs | Full agent in a terminal | Full agent, editor-aware |
-| Speed | Instant | Seconds | Seconds | Seconds |
-| Cost | Free tier | Anthropic API per-token | Your Claude plan | Your Claude plan |
-| Can it edit files? | Inserts as you type | Suggests diffs | Yes, itself | Yes, as native diffs |
-| Can it run commands? | No | No | Yes | Yes |
-| Knows your selection | N/A | Yes | No | Yes |
-| Setup needed | None | Already done | None | Add one file |
+| | Supermaven (off) | Claude Code (terminal) | claudecode.nvim |
+|---|---|---|---|
+| What | Ghost-text autocomplete | Full agent in a terminal | Full agent, editor-aware |
+| Cost | Free tier | Your Claude plan | Your Claude plan |
+| Edits files? | Inserts as you type | Yes, itself | Yes, as native diffs |
+| Runs commands? | No | Yes | Yes |
+| Knows your selection | N/A | No | Yes |
 
 ---
 
@@ -896,7 +764,8 @@ Space u N           →  notification history
 | A key does nothing | `Space s k` and search for it — is it bound to something else? |
 | Colours look wrong | Your terminal font must be a Nerd Font; check `:checkhealth custom` |
 | AI ghost text is gone | `Space u a` toggles it |
-| Avante errors about auth | Is `ANTHROPIC_API_KEY` exported in `~/.zshrc`? |
+| Java has no LSP | jdtls needs Java 25+ to run; it uses `/usr/lib/jvm/default` (check `archlinux-java status`) |
+| `:MoltenInit` fails | `:lua Snacks.notifier.show_history()` shows molten's real error (it does not reach `:messages`) |
 | Slow startup | `:Lazy profile` shows the millisecond cost of each plugin |
 
 **Rebuild from scratch, worst case:** delete `~/.local/share/nvim` and start Neovim. It
@@ -964,7 +833,7 @@ Space m m   the marked list       Space m n / m p   next / previous
 Space g g   lazygit  ←            Space g s   status         Space g d   diff view
 Space g f   this file's history   Space g b   blame          Space g l   log graph
 Space g C   commit                Space g p   push           Space g P   pull
-Space g B   open on GitHub
+Space g B   open on GitHub        Space g n   neogit panel (stage / commit / push)
 ]c / [c     next / prev change
 Space h p   preview hunk          Space h s   stage hunk     Space h r   reset hunk
 Space h S   stage file            Space h R   reset file     Space h b   blame this line
@@ -1001,14 +870,27 @@ Space d B  conditional   F11  step into         F7   toggle UI
 Space d t  stop          Space d r  REPL        Space d l  run last
 ```
 
+### Tests
+```
+Space n n  nearest       Space n f  file         Space n a  all
+Space n d  debug nearest Space n s  summary      Space n o  output
+Space n w  watch file    Space n l  last         ]n / [n    next / prev failed
+```
+
 ### AI
 ```
-Ctrl-j      accept ghost text        Ctrl-l   accept one word
-Ctrl-]      dismiss                  Space u a  toggle ghost text
-Space a a   ask Avante               Space a e  edit selection (visual mode first)
-Space a t   toggle sidebar           Space a c  add this file to context
-Space a n   new conversation         Space a ?  switch model
-  in sidebar:  A = apply all,  a = apply one,  Tab = switch pane,  q = close
+Space k c   toggle Claude Code       Space k s  send selection (visual mode)
+Space k a   accept diff              Space k d  reject diff
+Space k b   add this file            Space k r  resume session
+Ctrl-j / Ctrl-l / Ctrl-]   ghost text accept / word / dismiss (only if Supermaven is on)
+```
+
+### REST, database, notebooks, remote
+```
+Space R s  send request   Space R a  send all     Space R r  replay     Space R b  scratchpad
+Space D    database UI
+Space j i  start kernel   Space j l  run line     Space j r  re-run cell   Space j e  run selection
+Space o c  sshfs connect  Space o f  remote files Space o g  remote grep   Space o D  docker shell
 ```
 
 ### UI toggles
@@ -1026,6 +908,74 @@ ih                          inside a git hunk
 saiw)   sd'   sr)'          add / delete / replace surroundings
 vag                         select the whole file
 ```
+
+---
+
+## 16. REST, database, notebooks, remote
+
+The four VS Code extensions people miss most, each loading only when you use it.
+
+### 16a. REST client — `Space R` (plugin: kulala.nvim)
+
+Write requests in a `.http` file and run them; the response opens in a split.
+
+```http
+### list users
+GET https://api.example.com/users?limit=5
+Authorization: Bearer {{TOKEN}}
+```
+
+Cursor on the request, `Space R s`. `Space R a` sends every request in the file,
+`Space R r` replays the last one, `Space R b` opens a scratchpad from anywhere.
+
+**Pinned to version 5.3.4 on purpose.** Newer kulala (6.32+, Sep 2026) downloads a
+closed `kulala-core` binary that needs a license token. 5.3.4 is pure Lua + curl.
+Do not remove `version = '5.3.4'` from `lua/custom/plugins/kulala.lua`.
+
+### 16b. Database browser — `Space D` (plugin: vim-dadbod-ui)
+
+A drawer with connections, tables and saved queries. Press `A` in it to add a connection:
+
+```
+postgres://user:pass@localhost:5432/mydb
+sqlite:/path/to/file.db
+```
+
+Open a table to get a query buffer; write SQL, save it (`Ctrl-s`) to run it. Table and
+column names complete automatically in SQL buffers. Saved connections live in
+`~/.local/share/nvim/db_ui`, never in your projects.
+
+### 16c. Jupyter notebooks — `Space j` (plugins: jupytext + molten)
+
+Open a `.ipynb` file: it appears as Python with `# %%` lines between cells, so pyright,
+ruff and completion all work. Saving writes the real notebook back (outputs kept).
+
+```
+Space j i   →  start a kernel (pick "python3")
+Space j r   →  run the cell under the cursor     Space j l  →  run this line
+Space j e   →  run the visual selection          Space j o  →  enter the output window
+Space j h   →  hide output   Space j d  →  delete output   Space j x  →  interrupt
+```
+
+- The Python side lives in its own venv: `~/.local/share/nvim/jupyter-venv`.
+- While a notebook is open, a temporary `name.nb.py` sits next to it; it is deleted when
+  you close the buffer. (`.nb.py`, not `.py`, so it never collides with a real script.)
+- foot cannot draw images, so plots show as text. `Space j p` opens an image in a viewer.
+- For a project's own venv as kernel, run once inside that venv:
+  `python -m ipykernel install --user --name myproject`, then pick `myproject`.
+
+### 16d. Remote work — `Space o` (plugins: remote-sshfs + a Docker picker)
+
+Like VS Code Remote-SSH: `Space o c` lists hosts from `~/.ssh/config`, mounts the
+server folder with sshfs and changes into it. All your keys and LSPs work as usual.
+`Space o f` / `Space o g` find files / grep **on the server** (fast, over ssh).
+`Space o d` disconnects.
+
+`Space o D` lists running Docker containers; pick one to get a shell inside it
+(bash if the image has it, sh otherwise) in a floating terminal.
+
+**Limit:** LSP servers run on your laptop against the mounted folder, so very large
+remote projects feel slower than local ones.
 
 ---
 

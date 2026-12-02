@@ -44,7 +44,7 @@ visible, so a conflict resolved by load order is a bug that appears months later
 | `ripgrep` | picker file/grep engine, and `:grep` | `ripgrep` |
 | `fd` | faster file walking for the picker | `fd` |
 | `node` + a package manager | vtsls, eslint, emmet, markdown-preview | `nodejs`, `pnpm` |
-| `make`, `unzip`, `gcc` | building LuaSnip's jsregexp, avante, Mason packages | `base-devel`, `unzip` |
+| `make`, `unzip`, `gcc` | building LuaSnip's jsregexp, Mason packages | `base-devel`, `unzip` |
 | `lazygit` | `<leader>gg` | `lazygit` |
 | A Nerd Font | every icon in the statusline, tree, picker | `ttf-jetbrains-mono-nerd` |
 
@@ -146,7 +146,8 @@ This is why the config moved:
 
 - breakpoints `<leader>b`/`<leader>B` → `<leader>db`/`<leader>dB`
 - format `<leader>f` → `<leader>cf`
-- aerial `<leader>a` → `<leader>cs` (avante owns the `<leader>a` group)
+- aerial `<leader>a` → `<leader>cs` (`<leader>a` was avante's group; avante was
+  removed 2026-12-02, so the prefix is free)
 
 The namespaces:
 
@@ -154,7 +155,8 @@ The namespaces:
 <leader>b buffer   <leader>c code    <leader>d debug   <leader>f find/replace
 <leader>g git      <leader>h hunk    <leader>m harpoon <leader>r run/build
 <leader>s search   <leader>t terminal <leader>u UI toggle <leader>x diagnostics
-<leader>a AI (avante)
+<leader>k Claude Code  <leader>n tests  <leader>j jupyter  <leader>o remote
+<leader>R REST         <leader>D database (a single map, not a group)
 ```
 
 `which-key` (`plugins/which-key.lua`) only *labels* these groups — it does not
@@ -458,8 +460,8 @@ expands the whole tree. It coexists with `nvim-ts-autotag`, which handles the
 other direction: typing `<div>` closes the tag, renaming one end renames both.
 
 **Ghost text has exactly one owner.** blink's `ghost_text.enabled = false`,
-because the AI provider (supermaven, `plugins/ai/completion.lua`) draws inline
-suggestions. Two ghost-text providers render on top of each other.
+because the AI provider (supermaven, `plugins/ai/completion.lua`; currently
+`enabled = false` by choice) draws inline suggestions. Two ghost-text providers render on top of each other.
 
 ---
 
@@ -626,8 +628,70 @@ a self-contained lazy spec, so only the selected one is ever installed. Accept i
 `<C-j>` for all three — deliberately not `<Tab>`, which belongs to blink's
 super-tab.
 
-`plugins/ai/avante.lua` is the sidebar chat. `MODEL` is a single constant at the
-top, currently `claude-opus-5`. Note that Opus 5 / 4.8 / 4.7 and Sonnet 5 **reject
-sampling parameters** (`temperature`, `top_p`, `top_k`) with HTTP 400 — they were
-removed along with adaptive thinking — which is why no temperature is sent. Needs
-`ANTHROPIC_API_KEY` exported in the shell.
+The provider spec has `enabled = false` (since 2026-09-28, kept off by choice on
+2026-12-02); flip it to `true` to bring ghost text back.
+
+`plugins/ai/claudecode.lua` is the agent integration (`<leader>k…`). Its keys
+deliberately have **no** bare `<leader>k` entry: an empty map on a prefix that
+also has children makes the prefix wait `timeoutlen` (300 ms) on every use. The
+which-key group label covers it instead.
+
+avante.nvim was removed on 2026-12-02: it loaded on `VeryLazy` every start, held
+779 MB on disk (a stale Rust `target/`), and duplicated Claude Code.
+
+---
+
+## 16. Performance and the VS Code-parity plugins (2026-12-02)
+
+Benchmark and decisions are summarised in memory/report; the rules that keep the
+numbers are here.
+
+**Startup path.** Nothing that only matters once a file is open loads at
+startup:
+
+- `nvim-lspconfig` (+ mason, fidget) on `BufReadPre`/`BufNewFile`, **plus
+  `ft = python`**: jupytext reads notebooks through `BufReadCmd`, which skips
+  `BufReadPre`, so without the `ft` trigger a notebook got no LSP.
+- `lualine` on `VeryLazy`; its `init` blanks the statusline until then so the
+  first frame does not flash the default one. `gitsigns` on `BufReadPre`.
+- `mini.ai/surround/splitjoin` set up on `User VeryLazy`; only mini.icons runs
+  at startup (other plugins call it while rendering).
+- mason-tool-installer: `start_delay = 3000`, `debounce_hours = 12`. Opening a
+  filetype still installs what it needs immediately (`lang.ensure_for_ft`).
+- perl/ruby/node providers are disabled; python3 stays (molten needs it).
+
+**Idle CPU.** Polling timers were the cost, not plugins as such:
+
+- lualine refresh 50 ms, not 16 ms. marks.nvim `refresh_interval = 0` plus an
+  event-driven refresh (`CursorHold`, `InsertLeave`, `TextChanged`, `BufEnter`).
+- The 2 s `checktime` timer is replaced by `vim.uv.new_fs_event` watchers on the
+  folders of loaded buffers (`config/autocmds.lua`). ponytail ceiling: sshfs
+  mounts send no inotify events for remote edits; `:checktime` by hand there.
+
+**vtsls** runs with `useSyntaxServer = 'never'`: one tsserver instead of two
+(-133 MB per TS project). **emmet** attaches only to markup/JSX filetypes, not
+plain `.ts`/`.js`.
+
+**`auto_lsp`** skips generic grammar servers (`textlsp`, `ltex`, `ltex_plus`) —
+textlsp crash-looped on `.txt` — and checks the mason-lspconfig mapping before
+asking mason-registry, which used to log "Cannot find package" for servers Mason
+does not ship. Prose is handled by `harper_ls` (registry `prose` entry).
+
+**Java.** `jdtls` ≥ 1.5x needs Java 25+ *to run* and dies silently on 21 (the
+mise default). The registry passes `cmd_env.JAVA_HOME = /usr/lib/jvm/default`
+(Arch's newest JDK, follows `archlinux-java set`); projects still compile with
+their own JDK.
+
+**Parity plugins** — every one loads on its keys/commands/filetype only:
+
+| Feature | Plugin | Non-obvious decision |
+|---|---|---|
+| Git panel | neogit (`<leader>gn`) | diffview + snacks integrations; lazygit stays `<leader>gg` |
+| Tests | neotest + vitest/jest/golang/python/rust/dart adapters | rust adapter needs `cargo-nextest`; `<leader>nd` debugs via dap (debugpy added to mason-nvim-dap) |
+| REST | kulala.nvim | **pinned `version = '5.3.4'`**: 6.0 moved to a downloaded `kulala-core` binary, 6.32 requires a license token |
+| Database | vim-dadbod-ui (+ completion) | blink `per_filetype` adds the `dadbod` source for sql/mysql/plsql only |
+| Notebooks | jupytext + molten | own venv `stdpath('data')/jupyter-venv` as `python3_host_prog`; jupytext writes `name.nb.py` (a plain `name.py` beside the notebook is taken as its pair and saving would overwrite the notebook with it); molten never creates Jupyter's `runtime/` dir, so `init` does |
+| Remote | remote-sshfs + Docker picker | snacks picker backend (no telescope); docker shell prefers bash, falls back to sh |
+
+Known plugin bug, not ours: jupytext's health check calls the removed
+`vim.health.report_start`, so `:checkhealth jupytext` errors.
