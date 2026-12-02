@@ -28,6 +28,12 @@ vim.opt.autoread = true
 
 vim.opt.swapfile = false
 
+-- Remote-plugin hosts nothing here uses. Off = no :checkhealth warnings and no
+-- provider probing. python3 stays: molten-nvim (Jupyter) runs through it.
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_ruby_provider = 0
+vim.g.loaded_node_provider = 0
+
 -- Extra file extensions from the language registry (e.g. .gs → javascript).
 -- Must run before any buffer is opened, so it lives here and not in a plugin.
 vim.filetype.add { extension = require('custom.lang').filetype_extensions() }

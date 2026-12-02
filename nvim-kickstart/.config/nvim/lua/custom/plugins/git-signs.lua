@@ -2,6 +2,7 @@
 -- See `:help gitsigns`. This is the single gitsigns spec (base config + keymaps).
 return {
   'lewis6991/gitsigns.nvim',
+  event = { 'BufReadPre', 'BufNewFile' }, -- nothing to sign until a file opens
   ---@module 'gitsigns'
   ---@type Gitsigns.Config
   ---@diagnostic disable-next-line: missing-fields

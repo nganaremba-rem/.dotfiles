@@ -32,9 +32,7 @@ autocmd('BufReadPost', {
   callback = function(ev)
     local mark = vim.api.nvim_buf_get_mark(ev.buf, '"')
     local line_count = vim.api.nvim_buf_line_count(ev.buf)
-    if mark[1] > 0 and mark[1] <= line_count then
-      vim.api.nvim_win_set_cursor(0, mark)
-    end
+    if mark[1] > 0 and mark[1] <= line_count then vim.api.nvim_win_set_cursor(0, mark) end
   end,
 })
 
@@ -91,21 +89,66 @@ autocmd({
   callback = checktime,
 })
 
--- Belt and braces: poll every 2s so even a completely idle nvim (no cursor
--- movement, no focus change) picks up external writes.
-local checktime_timer = vim.uv.new_timer()
-checktime_timer:start(2000, 2000, function() vim.schedule(checktime) end)
+-- Belt and braces, without polling: the OS (inotify, via libuv) tells us the
+-- moment a folder holding an open file changes, so even a completely idle nvim
+-- (no cursor movement, no focus change) picks up external writes at once.
+-- This replaced a 2 s poll that cost ~0.35% CPU while idle (measured
+-- 2026-12-02). Watching the folder, not the file, survives the
+-- write-temp-then-rename saves that formatters, git and agents use.
+-- ponytail: sshfs/network mounts send no inotify events for changes made on the
+-- server; those still reload on focus, BufEnter and CursorHold above.
+local watchers = {} -- folder -> fs_event handle
+local pending = false
+
+local function on_change() -- one check per burst (git checkout touches many files)
+  if pending then return end
+  pending = true
+  vim.defer_fn(function()
+    pending = false
+    checktime()
+  end, 100)
+end
+
+local function watch(ev)
+  local name = vim.api.nvim_buf_get_name(ev.buf)
+  if name == '' or vim.bo[ev.buf].buftype ~= '' then return end
+  local dir = vim.fs.dirname(name)
+  if watchers[dir] or not vim.uv.fs_stat(dir) then return end
+  local w = vim.uv.new_fs_event()
+  if not w then return end
+  if w:start(dir, {}, function(err)
+    if not err then vim.schedule(on_change) end
+  end) then
+    watchers[dir] = w
+  else
+    w:close()
+  end
+end
+
+local function unwatch_unused()
+  local used = {}
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_loaded(buf) then used[vim.fs.dirname(vim.api.nvim_buf_get_name(buf))] = true end
+  end
+  for dir, w in pairs(watchers) do
+    if not used[dir] then
+      w:stop()
+      w:close()
+      watchers[dir] = nil
+    end
+  end
+end
+
+local watch_group = augroup('auto-checktime-watch', { clear = true })
+autocmd({ 'BufReadPost', 'BufWritePost', 'BufFilePost' }, { group = watch_group, callback = watch })
+-- The buffer still counts as loaded during BufUnload, so look once it is gone.
+autocmd('BufUnload', { group = watch_group, callback = function() vim.schedule(unwatch_unused) end })
 
 -- `autoread` reloads silently, which is confusing mid-edit. Say what happened.
 autocmd('FileChangedShellPost', {
   desc = 'Report buffers reloaded from disk',
   group = augroup('checktime-notify', { clear = true }),
-  callback = function(ev)
-    vim.notify(
-      ('Reloaded from disk: %s'):format(vim.fn.fnamemodify(ev.file, ':t')),
-      vim.log.levels.INFO
-    )
-  end,
+  callback = function(ev) vim.notify(('Reloaded from disk: %s'):format(vim.fn.fnamemodify(ev.file, ':t')), vim.log.levels.INFO) end,
 })
 
 -- Auto-resize splits when terminal is resized

@@ -6,8 +6,19 @@
 -- on-demand), and wiring the registry into Neovim's native LSP.
 return {
   'neovim/nvim-lspconfig',
+  -- Load when a real file opens, not at startup (~16 ms with mason + fidget).
+  -- BufReadPre fires before FileType, so servers still attach to that buffer.
+  event = { 'BufReadPre', 'BufNewFile' },
+  -- Jupyter notebooks are read by jupytext's BufReadCmd, which skips
+  -- BufReadPre; they open as python buffers, so load on that filetype too.
+  ft = { 'python' },
   dependencies = {
-    { 'mason-org/mason.nvim', opts = {} },
+    -- `cmd` lets :Mason work before any file is open.
+    {
+      'mason-org/mason.nvim',
+      cmd = { 'Mason', 'MasonInstall', 'MasonUninstall', 'MasonUpdate', 'MasonLog' },
+      opts = {},
+    },
     'mason-org/mason-lspconfig.nvim',
     'WhoIsSethDaniel/mason-tool-installer.nvim',
     -- LSP progress UI (bottom-right spinner).
@@ -130,7 +141,14 @@ return {
     })
 
     -- Install everything the registry asks for at startup...
-    require('mason-tool-installer').setup { ensure_installed = lang.mason_ensure() }
+    -- (off the startup path, and at most every 12 h: checking all registry tools
+    -- on every start was wasted work. Opening a filetype still installs what it
+    -- needs right away via ensure_for_ft below.)
+    require('mason-tool-installer').setup {
+      ensure_installed = lang.mason_ensure(),
+      start_delay = 3000,
+      debounce_hours = 12,
+    }
 
     -- ...and lazily install anything missing the first time you open a filetype.
     vim.api.nvim_create_autocmd('FileType', {
