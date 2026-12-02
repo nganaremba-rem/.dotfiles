@@ -8,7 +8,6 @@ return {
   dependencies = { 'folke/snacks.nvim' },
   opts = {},
   keys = {
-    { '<leader>k', nil, desc = 'Claude Code' },
     { '<leader>kc', '<cmd>ClaudeCode<cr>', desc = 'Toggle Claude Code' },
     { '<leader>kf', '<cmd>ClaudeCodeFocus<cr>', desc = 'Focus Claude Code' },
     { '<leader>kr', '<cmd>ClaudeCode --resume<cr>', desc = 'Resume session' },

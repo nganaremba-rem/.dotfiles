@@ -24,7 +24,13 @@ vim.diagnostic.config {
   virtual_lines = false, -- Text shows up underneath the line, with virtual lines
 
   -- Auto open the float, so you can easily read the errors when jumping with `[d` and `]d`
-  jump = { float = true },
+  -- (`jump.float` is deprecated in 0.12 and goes away in 0.14; on_jump is
+  -- the replacement and opens the same float.)
+  jump = {
+    on_jump = function(diagnostic, bufnr)
+      if diagnostic then vim.diagnostic.open_float { bufnr = bufnr, scope = 'cursor', focus = false } end
+    end,
+  },
 }
 
 map('n', '<Leader>uv', function()
