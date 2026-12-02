@@ -20,12 +20,18 @@ vim.diagnostic.config {
   underline = { severity = { min = vim.diagnostic.severity.WARN } },
 
   -- Can switch between these as you prefer
-  virtual_text = true, -- Text shows up at the end of the line
+  virtual_text = false, -- Off by default; toggle with <leader>uv
   virtual_lines = false, -- Text shows up underneath the line, with virtual lines
 
   -- Auto open the float, so you can easily read the errors when jumping with `[d` and `]d`
   jump = { float = true },
 }
+
+map('n', '<Leader>uv', function()
+  local on = not vim.diagnostic.config().virtual_text
+  vim.diagnostic.config { virtual_text = on }
+end, { desc = 'Toggle diagnostic virtual text' })
+map('n', '<Leader>us', '<cmd>setlocal spell!<CR>', { desc = 'Toggle spell check' })
 
 -- Diagnostics/quickfix all live under <leader>x — see trouble.lua
 -- (<leader>xx all, <leader>xd buffer, <leader>xq quickfix, <leader>xL loclist)
