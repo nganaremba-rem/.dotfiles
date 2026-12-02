@@ -94,7 +94,14 @@ return { -- Autocompletion
 
     sources = {
       default = { 'lsp', 'path', 'snippets', 'lazydev' },
+      -- Table/column names from the connected database (vim-dadbod-ui).
+      per_filetype = {
+        sql = { 'lsp', 'path', 'snippets', 'dadbod' },
+        mysql = { 'lsp', 'path', 'snippets', 'dadbod' },
+        plsql = { 'lsp', 'path', 'snippets', 'dadbod' },
+      },
       providers = {
+        dadbod = { name = 'Dadbod', module = 'vim_dadbod_completion.blink' },
         -- lazydev feeds Neovim-API completions into Lua buffers. score_offset
         -- ranks them above lua_ls's own (often duplicate) suggestions.
         lazydev = { name = 'LazyDev', module = 'lazydev.integrations.blink', score_offset = 100 },
