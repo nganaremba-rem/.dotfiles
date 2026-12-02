@@ -73,7 +73,7 @@ local function check_keymaps()
   end
 
   if #stalls == 0 then
-    report_ok(('No prefix stalls among this config\'s own maps (%d global mappings checked)'):format(checked))
+    report_ok(("No prefix stalls among this config's own maps (%d global mappings checked)"):format(checked))
   else
     for _, s in ipairs(stalls) do
       warn(s)
@@ -81,9 +81,7 @@ local function check_keymaps()
     info 'Fix: move the standalone map under the group prefix (e.g. <leader>b -> <leader>bb).'
   end
 
-  if #upstream > 0 then
-    info(('%d prefix stalls come from plugin/built-in defaults (gc/gcc, mini.surround s-suffixes) — expected'):format(#upstream))
-  end
+  if #upstream > 0 then info(('%d prefix stalls come from plugin/built-in defaults (gc/gcc, mini.surround s-suffixes) — expected'):format(#upstream)) end
 
   -- Buffer-local maps legitimately shadow global ones (that is how LSP keymaps
   -- work), so only global duplicates are reported.
@@ -91,9 +89,7 @@ local function check_keymaps()
   for _, mode in ipairs(MODES) do
     for _, map in ipairs(vim.api.nvim_get_keymap(mode)) do
       local key = mode .. ' ' .. vim.api.nvim_replace_termcodes(map.lhs, true, true, true)
-      if seen[key] then
-        dupes[#dupes + 1] = key
-      end
+      if seen[key] then dupes[#dupes + 1] = key end
       seen[key] = true
     end
   end
@@ -126,7 +122,13 @@ local function check_registry()
   for name, entry in pairs(registry) do
     for server in pairs(entry.lsp or {}) do
       if server_owner[server] then
-        err(('LSP server "%s" declared in BOTH `%s` and `%s` — the later one wins and the other settings are dropped'):format(server, server_owner[server], name))
+        err(
+          ('LSP server "%s" declared in BOTH `%s` and `%s` — the later one wins and the other settings are dropped'):format(
+            server,
+            server_owner[server],
+            name
+          )
+        )
         server_dupes = server_dupes + 1
       end
       server_owner[server] = name
@@ -142,12 +144,8 @@ local function check_registry()
     end
   end
 
-  if server_dupes == 0 then
-    report_ok(('%d LSP servers, each declared once'):format(vim.tbl_count(server_owner)))
-  end
-  if ft_dupes == 0 then
-    report_ok(('%d filetypes, each owned by one entry'):format(vim.tbl_count(ft_owner)))
-  end
+  if server_dupes == 0 then report_ok(('%d LSP servers, each declared once'):format(vim.tbl_count(server_owner))) end
+  if ft_dupes == 0 then report_ok(('%d filetypes, each owned by one entry'):format(vim.tbl_count(ft_owner))) end
 
   -- A server whose `cmd` is pinned to an absolute path (rust_analyzer is pinned
   -- to the rustup component) fails to start with a bare "spawn failed" if that
@@ -165,9 +163,7 @@ local function check_registry()
       end
     end
   end
-  if pinned_bad > 0 then
-    info 'Fix: reinstall the tool (e.g. `rustup component add rust-analyzer`) or drop the `cmd` pin from the registry entry.'
-  end
+  if pinned_bad > 0 then info 'Fix: reinstall the tool (e.g. `rustup component add rust-analyzer`) or drop the `cmd` pin from the registry entry.' end
 
   -- A formatter/linter with no Mason translation is never installed, so conform
   -- silently formats nothing. Tools that ship with their own toolchain
@@ -188,9 +184,7 @@ local function check_registry()
       -- every renamed tool as missing.
       local pkg = lang.mason_pkg_for_tool(tool)
       if type(tool) == 'string' and not SELF_PROVIDED[tool] and vim.fn.executable(tool) == 0 then
-        if not (pkg and vim.tbl_contains(lang.mason_ensure(), pkg)) then
-          missing[#missing + 1] = ('%s (formatter for %s)'):format(tool, ft)
-        end
+        if not (pkg and vim.tbl_contains(lang.mason_ensure(), pkg)) then missing[#missing + 1] = ('%s (formatter for %s)'):format(tool, ft) end
       end
     end
   end
@@ -217,7 +211,7 @@ local function check_binaries()
   local optional = {
     lazygit = '<leader>gg',
     fd = 'faster file finding',
-    make = 'building LuaSnip jsregexp and avante',
+    make = 'building LuaSnip jsregexp',
     unzip = 'Mason package extraction',
     ['live-server'] = '<leader>rl for plain html projects',
     cargo = 'rust-analyzer analysis + <leader>r… rust tasks',

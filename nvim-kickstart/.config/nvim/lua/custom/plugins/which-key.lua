@@ -34,7 +34,6 @@ return { -- Useful plugin to show you pending keybinds.
       { '<leader>k', group = 'Claude Code' },
       { '<leader>u', group = '[U]I / Toggle' },
       { '<leader>x', group = 'Diagnostics' },
-      { '<leader>a', group = '[A]I (avante)', mode = { 'n', 'v' } },
       { 'gr', group = 'LSP Actions', mode = { 'n' } },
     },
   },
