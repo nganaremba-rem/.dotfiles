@@ -48,18 +48,14 @@ local LINTER_TO_MASON = {
 -- ── Helpers ──────────────────────────────────────────────────────────────────
 
 -- Filetypes a registry entry applies to (defaults to the entry's key).
-local function entry_filetypes(name, entry)
-  return entry.filetypes or { name }
-end
+local function entry_filetypes(name, entry) return entry.filetypes or { name } end
 
 -- conform/nvim-lint tables carry a `stop_after_first` boolean key mixed in with
 -- the list — strip it when we only want the actual tool names.
 local function tool_names(list)
   local names = {}
   for k, v in pairs(list) do
-    if type(k) == 'number' then
-      names[#names + 1] = v
-    end
+    if type(k) == 'number' then names[#names + 1] = v end
   end
   return names
 end
@@ -70,9 +66,7 @@ local function server_to_mason(server)
   local ok, mlsp = pcall(require, 'mason-lspconfig')
   if ok and mlsp.get_mappings then
     local map = mlsp.get_mappings().lspconfig_to_package
-    if map and map[server] then
-      return map[server]
-    end
+    if map and map[server] then return map[server] end
   end
   return server
 end
@@ -104,9 +98,7 @@ end
 -- with its own toolchain (rustfmt, gofmt, dart_format) and must never be
 -- Mason-installed. Public so `:checkhealth custom` can verify the translation
 -- table actually covers every tool the registry references.
-function M.mason_pkg_for_tool(tool)
-  return FORMATTER_TO_MASON[tool] or LINTER_TO_MASON[tool]
-end
+function M.mason_pkg_for_tool(tool) return FORMATTER_TO_MASON[tool] or LINTER_TO_MASON[tool] end
 
 -- ── Public API ───────────────────────────────────────────────────────────────
 
@@ -177,14 +169,10 @@ function M.mason_ensure()
       if not skip[server] then pkgs[#pkgs + 1] = server end
     end
     for _, fmt in ipairs(tool_names(entry.formatters or {})) do
-      if FORMATTER_TO_MASON[fmt] and not skip[fmt] then
-        pkgs[#pkgs + 1] = FORMATTER_TO_MASON[fmt]
-      end
+      if FORMATTER_TO_MASON[fmt] and not skip[fmt] then pkgs[#pkgs + 1] = FORMATTER_TO_MASON[fmt] end
     end
     for _, lnt in ipairs(tool_names(entry.linters or {})) do
-      if LINTER_TO_MASON[lnt] and not skip[lnt] then
-        pkgs[#pkgs + 1] = LINTER_TO_MASON[lnt]
-      end
+      if LINTER_TO_MASON[lnt] and not skip[lnt] then pkgs[#pkgs + 1] = LINTER_TO_MASON[lnt] end
     end
     for _, extra in ipairs(entry.mason or {}) do
       pkgs[#pkgs + 1] = extra
@@ -215,14 +203,10 @@ local function mason_pkgs_for_ft(ft)
         if not skip[server] then pkgs[#pkgs + 1] = server_to_mason(server) end
       end
       for _, fmt in ipairs(tool_names(entry.formatters or {})) do
-        if FORMATTER_TO_MASON[fmt] and not skip[fmt] then
-          pkgs[#pkgs + 1] = FORMATTER_TO_MASON[fmt]
-        end
+        if FORMATTER_TO_MASON[fmt] and not skip[fmt] then pkgs[#pkgs + 1] = FORMATTER_TO_MASON[fmt] end
       end
       for _, lnt in ipairs(tool_names(entry.linters or {})) do
-        if LINTER_TO_MASON[lnt] and not skip[lnt] then
-          pkgs[#pkgs + 1] = LINTER_TO_MASON[lnt]
-        end
+        if LINTER_TO_MASON[lnt] and not skip[lnt] then pkgs[#pkgs + 1] = LINTER_TO_MASON[lnt] end
       end
       for _, extra in ipairs(entry.mason or {}) do
         pkgs[#pkgs + 1] = extra
@@ -317,9 +301,7 @@ end
 function M.task_fts()
   local fts = {}
   for name, entry in pairs(registry) do
-    if entry.tasks then
-      vim.list_extend(fts, entry_filetypes(name, entry))
-    end
+    if entry.tasks then vim.list_extend(fts, entry_filetypes(name, entry)) end
   end
   return dedupe(fts)
 end
@@ -329,15 +311,11 @@ local seen_fts = {}
 -- Install any missing Mason packages for `ft`. Runs at most once per filetype
 -- per session and only acts when something is actually missing.
 function M.ensure_for_ft(ft)
-  if ft == '' or seen_fts[ft] then
-    return
-  end
+  if ft == '' or seen_fts[ft] then return end
   seen_fts[ft] = true
 
   local ok, mr = pcall(require, 'mason-registry')
-  if not ok then
-    return
-  end
+  if not ok then return end
 
   local function install_missing()
     for _, name in ipairs(mason_pkgs_for_ft(ft)) do
@@ -380,6 +358,20 @@ end
 local auto_file = vim.fn.stdpath 'data' .. '/lang-auto.json'
 local auto_seen = {}
 
+-- Never auto-pick these: grammar servers that pull a whole Java LanguageTool
+-- (hundreds of MB). textlsp was picked for .txt once and crashed on every
+-- file. Prose is covered by harper_ls in the registry instead.
+local AUTO_SKIP = { textlsp = true, ltex = true, ltex_plus = true }
+
+-- Mason package for a server ONLY when mason-lspconfig knows one. Asking
+-- mason-registry about an unknown name is not free: get_package() writes
+-- "Cannot find package" to mason.log before has_package() swallows the error.
+local function known_mason_pkg(server)
+  local ok, mlsp = pcall(require, 'mason-lspconfig')
+  local map = ok and mlsp.get_mappings and mlsp.get_mappings().lspconfig_to_package
+  return map and map[server] or nil
+end
+
 local function auto_read()
   local f = io.open(auto_file, 'r')
   if not f then return {} end
@@ -412,8 +404,8 @@ local function auto_enable(server, ft)
   local cmd = cfg and type(cfg.cmd) == 'table' and cfg.cmd[1]
   if cmd and vim.fn.executable(cmd) == 1 then return vim.lsp.enable(server) end
   local ok, mr = pcall(require, 'mason-registry')
-  local pkg_name = server_to_mason(server)
-  if not ok or not mr.has_package(pkg_name) then return end
+  local pkg_name = known_mason_pkg(server)
+  if not ok or not pkg_name or not mr.has_package(pkg_name) then return end
   local pkg = mr.get_package(pkg_name)
   if pkg:is_installed() then return vim.lsp.enable(server) end
   vim.notify(('[lang] installing %s for %s'):format(pkg_name, ft))
@@ -443,11 +435,10 @@ function M.auto_lsp(ft)
     -- ≤ 4 filetypes = a server for THIS language (gopls and vtsls have 4). Servers
     -- that claim 20+ filetypes (ast_grep, harper_ls, snyk_ls, …) are generic
     -- add-ons, not a language's LSP; add them by hand in the registry if wanted.
-    if cfg and type(cfg.filetypes) == 'table' and #cfg.filetypes <= 4 and vim.tbl_contains(cfg.filetypes, ft) then
+    if not AUTO_SKIP[server] and cfg and type(cfg.filetypes) == 'table' and #cfg.filetypes <= 4 and vim.tbl_contains(cfg.filetypes, ft) then
       local cmd = type(cfg.cmd) == 'table' and cfg.cmd[1]
-      if (cmd and vim.fn.executable(cmd) == 1) or (ok and mr.has_package(server_to_mason(server))) then
-        candidates[#candidates + 1] = server
-      end
+      local pkg = known_mason_pkg(server)
+      if (cmd and vim.fn.executable(cmd) == 1) or (ok and pkg and mr.has_package(pkg)) then candidates[#candidates + 1] = server end
     end
   end
   table.sort(candidates)
