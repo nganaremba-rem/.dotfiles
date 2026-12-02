@@ -172,6 +172,11 @@ return {
     lsp = {
       vtsls = {
         filetypes = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' },
+        -- One tsserver instead of two. By default vtsls (like VS Code) runs a
+        -- second "syntax" tsserver (~130 MB) that only answers fast while the
+        -- main one loads the project. Same features with one; measured
+        -- 2026-12-02. Automatic @types download stays on (it is a feature).
+        settings = { typescript = { tsserver = { useSyntaxServer = 'never' } } },
       },
       eslint = {
         settings = {
@@ -185,8 +190,10 @@ return {
       -- here, once, for EVERY markup filetype including html — `M.servers()` keys
       -- by server name, so a second emmet entry elsewhere would just overwrite
       -- this one. jsx/tsx get className instead of class automatically.
+      -- Plain .js/.ts are left out: they have no markup, so emmet there was
+      -- only an extra ~25 MB process.
       emmet_language_server = {
-        filetypes = { 'html', 'css', 'scss', 'less', 'javascript', 'javascriptreact', 'typescript', 'typescriptreact', 'vue', 'svelte' },
+        filetypes = { 'html', 'css', 'scss', 'less', 'javascriptreact', 'typescriptreact', 'vue', 'svelte' },
       },
     },
     formatters = { 'biome', 'prettierd', 'prettier', stop_after_first = true },
@@ -265,6 +272,29 @@ return {
     lsp = { marksman = {} },
     linters = { 'markdownlint' },
     treesitter = { 'markdown', 'markdown_inline' },
+  },
+
+  -- Grammar checking for prose. harper-ls is a small Rust server (~20 MB).
+  -- It replaces textlsp, which auto-LSP once picked for .txt: textlsp pulls a
+  -- 262 MB Java LanguageTool and crashed on every file. Limited to prose
+  -- filetypes so code buffers stay quiet; built-in spell check stays on too.
+  prose = {
+    filetypes = { 'text', 'gitcommit' },
+    lsp = { harper_ls = { filetypes = { 'markdown', 'text', 'gitcommit' } } },
+  },
+
+  -- jdtls = the Eclipse Java server, the same engine as VS Code's Java
+  -- extension. Needs Java 21+ (mise: temurin-21). Starts only for Java files.
+  java = {
+    filetypes = { 'java' },
+    -- jdtls ≥ 1.5x needs Java 25+ just to run (dies silently on 21, the mise
+    -- default). Run the server on Arch's newest JDK; projects still build with
+    -- their own JDK. /usr/lib/jvm/default follows `archlinux-java set`.
+    lsp = { jdtls = { cmd_env = { JAVA_HOME = '/usr/lib/jvm/default' } } },
+    treesitter = { 'java' },
+    tasks = {
+      file = 'java $FILE', -- single-file source launch (Java 11+)
+    },
   },
 
   bash = {
