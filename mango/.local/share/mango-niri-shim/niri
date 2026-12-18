@@ -1,7 +1,7 @@
 #!/bin/bash
 # niri shim for mango. The Omarchy shell and its helper scripts speak `niri msg`;
 # under mango this answers the subset they use, from mmsg (mango's IPC).
-#   workspaces = mango tags (a tag is listed when it has windows or is shown)
+#   workspaces = mango tags (tags 1-5 always, others when they have windows or are shown)
 #   id         = monitor-index*100 + tag, idx = tag number
 # Anything that is not `niri msg ...` goes to the real niri.
 set -uo pipefail
@@ -22,7 +22,7 @@ workspaces() {
   local focus; focus=$(focused_output)
   jq --arg focus "$focus" -c '
     [.monitors | to_entries[] | .key as $mi | .value as $m
-     | $m.tags[] | select(.is_active or .client_count > 0)
+     | $m.tags[] | select(.index <= 5 or .is_active or .client_count > 0)
      | {id: (($mi + 1) * 100 + .index), idx: .index, name: null, output: $m.name,
         is_active: .is_active, is_focused: (.is_active and $m.name == $focus),
         is_urgent: .is_urgent, active_window_id: null}]' < <(mmsg get all-monitors)
