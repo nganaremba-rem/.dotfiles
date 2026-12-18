@@ -62,8 +62,18 @@ Item {
   function launch(text) {
     var t = (text || "").trim()
     if (!t) return
-    Quickshell.execDetached(["xdg-open", engine.url + encodeURIComponent(t)])
+    var target = engine.url + encodeURIComponent(t)
+    // Typed a real address (google.com, https://x.org/a?b, localhost:3000, 10.0.0.1)? Open it, don't search it.
+    // A picked suggestion (selected >= 0) is always a search phrase.
+    if (selected < 0 && /^([a-z][a-z0-9+.-]*:\/\/\S+|(localhost|(\d{1,3}\.){3}\d{1,3}|([a-z0-9-]+\.)+[a-z]{2,})(:\d+)?([\/?#]\S*)?)$/i.test(t))
+      target = /^[a-z][a-z0-9+.-]*:\/\//i.test(t) ? t : "https://" + t
+    // Close the popup first: while it holds keyboard focus the compositor leaves the new browser window unfocused and out of view.
     dismiss()
+    // rembrowser reuses its one window and the compositor never raises it, so focus it ourselves.
+    // ponytail: assumes the browser's app id is "rembrowser"; make it follow $WM_BROWSER if that ever changes.
+    Quickshell.execDetached(["sh", "-c",
+      "sleep 0.25; xdg-open \"$1\"; sleep 1; id=$(wm windows | awk -F'\\t' '$2==\"rembrowser\"{print $1; exit}'); [ -n \"$id\" ] && wm focus-window \"$id\"",
+      "sh", target])
   }
   function activate() {
     launch(selected >= 0 ? suggestions[selected] : searchText)

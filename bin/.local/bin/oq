@@ -1,7 +1,8 @@
 #!/bin/bash
 # Run a command inside the Omarchy Quattro environment (niri port).
+# Default is the v45 checkout. Roll back: OQ_PATH=$HOME/.local/share/omarchy-quattro oq …
 #   oq omarchy-menu toggle root
 # niri/bin holds the niri stand-ins (hyprctl, …) and wins by PATH order.
-export OMARCHY_PATH="$HOME/.local/share/omarchy-quattro"
+export OMARCHY_PATH="${OQ_PATH:-$HOME/.local/share/shell-v45}"   # OQ_PATH=<checkout> oq … tries another checkout
 export PATH="$OMARCHY_PATH/niri/bin:$OMARCHY_PATH/bin:$PATH"
 exec "$@"

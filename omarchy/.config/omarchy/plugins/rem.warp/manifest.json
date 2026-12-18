@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "rem.warp",
+  "name": "Cloudflare WARP",
+  "version": "1.0.0",
+  "author": "rem",
+  "description": "WARP status with an on/off switch and a Consumer / Team profile picker.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "Panel.qml" },
+  "barWidget": {
+    "displayName": "Cloudflare WARP",
+    "description": "Toggle WARP and switch between the Consumer and Team registrations.",
+    "category": "Network",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
