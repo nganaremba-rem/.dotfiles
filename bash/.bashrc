@@ -13,4 +13,5 @@ export PATH="/home/rem/.local/lib/simutil:$PATH"
 export PATH="$PATH:/home/rem/.lmstudio/bin"
 # End of LM Studio CLI section
 
-. "$HOME/.cargo/env"
+
+[[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path bash)"

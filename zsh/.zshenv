@@ -4,4 +4,3 @@
 # the faster `mise activate` in ~/.zshrc, which prepends real install paths and
 # therefore wins over these shims. Appended late in ~/.zshrc's `path=(... $path)`.
 export PATH="$PATH:$HOME/.local/share/mise/shims"
-. "$HOME/.cargo/env"
