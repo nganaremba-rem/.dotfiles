@@ -1,0 +1,172 @@
+#!/bin/bash
+# agent-sound - a sound and a desktop note when an AI agent, or a long command, needs you.
+#
+#   agent-sound blocked|done|failed|attention [--agent NAME] [--text MSG]
+#   agent-sound claude          Claude Code hook; the hook JSON arrives on stdin
+#   agent-sound codex JSON      Codex `notify` hook; the JSON is the last argument
+#   agent-sound mute|unmute|status|test|self-test
+#
+# Stays quiet when muted, when the terminal that runs this process is the focused
+# window, or when the same sound just played (3 s). Knobs, all environment variables:
+#   AGENT_SOUND_VOLUME      0.0 .. 1.0+, default 1.0
+#   AGENT_SOUND_MIN_SECS    shortest Claude turn that gets a "done", default 10
+#   AGENT_SOUND_ALWAYS=1    ignore focus      AGENT_SOUND_DRY=1  print instead of playing
+#   AGENT_SOUND_BLOCKED / _DONE / _FAILED / _ATTENTION = path of a replacement sound
+
+set -euo pipefail
+
+readonly SOUNDS=/usr/share/sounds/freedesktop/stereo
+state=${XDG_STATE_HOME:-$HOME/.local/state}/agent-sound
+readonly state
+mkdir -p "$state"
+
+usage() {
+  sed -n '2,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+  exit 2
+}
+
+sound_file() {
+  case $1 in
+    blocked) echo "${AGENT_SOUND_BLOCKED:-$SOUNDS/dialog-warning.oga}" ;;
+    done) echo "${AGENT_SOUND_DONE:-$SOUNDS/complete.oga}" ;;
+    failed) echo "${AGENT_SOUND_FAILED:-$SOUNDS/dialog-error.oga}" ;;
+    attention) echo "${AGENT_SOUND_ATTENTION:-$SOUNDS/message-new-instant.oga}" ;;
+    *) usage ;;
+  esac
+}
+
+# True when the focused window belongs to one of our parent processes, which
+# means the person is looking at the terminal this runs in.
+looking_at_it() {
+  [[ -z ${AGENT_SOUND_ALWAYS:-} ]] || return 1
+  local focused pid=$$
+  focused=$(wm focused-pid 2>/dev/null) || return 1
+  [[ -n $focused ]] || return 1
+  while [[ -n $pid && $pid -gt 1 ]]; do
+    [[ $pid == "$focused" ]] && return 0
+    pid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ') || true
+  done
+  return 1
+}
+
+# emit EVENT AGENT TEXT
+emit() {
+  local event=$1 agent=$2 text=$3 file title urgency=normal stamp
+  file=$(sound_file "$event")
+  if [[ -n ${AGENT_SOUND_DRY:-} ]]; then
+    echo "$event|$agent|$text|$file"
+    return 0
+  fi
+  [[ ! -e $state/mute ]] || return 0
+  looking_at_it && return 0
+
+  stamp=$state/last-$agent-$event
+  if [[ -e $stamp ]] && (($(date +%s) - $(stat -c %Y "$stamp") < 3)); then return 0; fi
+  touch "$stamp"
+
+  case $event in
+    blocked) title="🛑 $agent is blocked"; urgency=critical ;;
+    done) title="✅ $agent finished" ;;
+    failed) title="❌ $agent failed"; urgency=critical ;;
+    attention) title="👋 $agent is waiting for you" ;;
+  esac
+  if command -v pw-play >/dev/null; then
+    setsid pw-play --volume "${AGENT_SOUND_VOLUME:-1.0}" "$file" >/dev/null 2>&1 &
+  else
+    setsid paplay "$file" >/dev/null 2>&1 &
+  fi
+  notify-send -a agent-sound -u "$urgency" "$title" "$text" >/dev/null 2>&1 || true
+}
+
+claude_hook() {
+  local json event sid msg cwd project t0=0 secs text
+  json=$(cat)
+  event=$(jq -r '.hook_event_name // empty' <<<"$json")
+  sid=$(jq -r '.session_id // "x"' <<<"$json")
+  cwd=$(jq -r '.cwd // empty' <<<"$json")
+  project=${cwd##*/}
+  case $event in
+    UserPromptSubmit)
+      date +%s >"$state/turn-$sid"
+      ;;
+    Stop)
+      [[ -r $state/turn-$sid ]] && t0=$(<"$state/turn-$sid")
+      text=$project
+      if ((t0 > 0)); then
+        secs=$(($(date +%s) - t0))
+        # Short answers do not deserve a chime.
+        ((secs >= ${AGENT_SOUND_MIN_SECS:-10})) || return 0
+        text="$project (${secs}s)"
+      fi
+      emit "done" claude "$text"
+      ;;
+    Notification)
+      msg=$(jq -r '.message // "needs you"' <<<"$json")
+      if [[ $msg == *"waiting for your input"* ]]; then
+        emit attention claude "$project"
+      else
+        emit blocked claude "$msg"
+      fi
+      ;;
+  esac
+}
+
+codex_hook() {
+  local json=${1:-{\}} type project
+  type=$(jq -r '.type // empty' <<<"$json")
+  project=$(jq -r '.cwd // empty' <<<"$json")
+  project=${project##*/}
+  case $type in
+    agent-turn-complete) emit "done" codex "$project" ;;
+    *approval*) emit blocked codex "$project: approval needed" ;;
+  esac
+}
+
+direct() {
+  local event=$1 agent=agent text=""
+  shift
+  while (($# >= 2)); do
+    case $1 in
+      --agent) agent=$2 ;;
+      --text) text=$2 ;;
+    esac
+    shift 2
+  done
+  emit "$event" "$agent" "$text"
+}
+
+self_test() {
+  local out dry="env AGENT_SOUND_DRY=1 $0"
+  out=$(echo '{"hook_event_name":"Notification","message":"Claude needs your permission","cwd":"/x/proj"}' | $dry claude)
+  [[ $out == "blocked|claude|Claude needs your permission|"* ]] || { echo "FAIL blocked: $out" >&2; return 1; }
+  out=$(echo '{"hook_event_name":"Notification","message":"Claude is waiting for your input","cwd":"/x/proj"}' | $dry claude)
+  [[ $out == "attention|claude|proj|"* ]] || { echo "FAIL attention: $out" >&2; return 1; }
+  out=$($dry codex '{"type":"agent-turn-complete","cwd":"/x/p"}')
+  [[ $out == "done|codex|p|"* ]] || { echo "FAIL codex: $out" >&2; return 1; }
+  out=$($dry failed --agent shell --text "make (42s)")
+  [[ $out == "failed|shell|make (42s)|"*dialog-error.oga ]] || { echo "FAIL direct: $out" >&2; return 1; }
+  echo ok
+}
+
+main() {
+  case ${1:-} in
+    blocked | done | failed | attention) direct "$@" ;;
+    claude) claude_hook ;;
+    codex) codex_hook "${2:-}" ;;
+    mute) touch "$state/mute"; echo muted ;;
+    unmute) rm -f "$state/mute"; echo unmuted ;;
+    status) [[ -e $state/mute ]] && echo muted || echo on ;;
+    test)
+      local event
+      for event in attention "done" failed blocked; do
+        echo "$event"
+        AGENT_SOUND_ALWAYS=1 emit "$event" test "sample $event"
+        sleep 1.3
+      done
+      ;;
+    self-test) self_test ;;
+    *) usage ;;
+  esac
+}
+
+main "$@"

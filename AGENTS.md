@@ -30,6 +30,7 @@ Hyprland) and four terminals (foot, kitty, alacritty, ghostty) share one setup.
 | Hyprland keys and rules | `hypr/.config/hypr/hyprland.conf` | nothing |
 | Idle and lock timing | `wm/.local/bin/wm-idle` | nothing |
 | Something compositor-specific in a script | the backend in `wm/.local/lib/wm/<name>.sh` | `wm self-test` |
+| Sounds when an AI agent is blocked/done or a long command ends | `agent-sound/.local/bin/agent-sound` (hooks: `~/.claude/settings.json`, `~/.codex/config.toml`, `agent-sound/.config/agent-sound/zsh.zsh`) | `agent-sound self-test` |
 
 `wm-sync` writes the generated files, links them into `$HOME` and refreshes mango.
 `wm-sync --check` changes nothing and exits 1 if a generated file is out of date.
@@ -51,7 +52,7 @@ Colours come from the theme system, not from `wm`.
 
 `wm/.local/bin/wm` detects the compositor (`HYPRLAND_INSTANCE_SIGNATURE` → hypr,
 `NIRI_SOCKET=mango-shim` → mango, other `NIRI_SOCKET` → niri), loads
-`wm/.local/lib/wm/<name>.sh`, and calls one function. Each backend must define the five
+`wm/.local/lib/wm/<name>.sh`, and calls one function. Each backend must define the six
 functions listed in `common.sh`. To add an action, add a function to all three backends and the
 contract list, then run `wm self-test`. Exit code 1 = it failed, 2 = it was called wrongly.
 

@@ -1,4 +1,5 @@
 # Stow packages: one folder per program, linked into the home folder by install.sh.
+agent-sound
 alacritty
 atac
 autostart
