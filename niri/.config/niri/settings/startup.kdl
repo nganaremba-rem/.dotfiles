@@ -9,4 +9,4 @@ spawn-sh-at-startup "wl-paste --watch cliphist store"  // 📋 clipboard history
 spawn-at-startup "wm-idle"  // 🔒 idle + lock policy (wm package)
 spawn-at-startup "~/.config/niri/scripts/scratchpad" "watch"  // 📥 keep stashed scratchpad windows off screen
 spawn-at-startup "oq" "omarchy-launch-shell"  // 🔎 shell: Mod+Space menu, pickers, optional bar
-spawn-at-startup "rembrowser" "--background"  // 🌐 warm browser engine, no window: next launch ~0.15 s (needs keep-running: true)
+spawn-at-startup "google-chrome-stable" "--no-startup-window" "--keep-alive-for-test"  // 🌐 warm Chrome, no window: windows open in ~0.3 s instead of ~0.8 s; stays alive when the last window closes (~1 GB idle)

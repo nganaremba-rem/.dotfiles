@@ -3,4 +3,4 @@
 #fi
 
 export EDITOR=nvim
-export BROWSER=rembrowser
+export BROWSER=google-chrome-stable

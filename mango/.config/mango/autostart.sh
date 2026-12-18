@@ -15,8 +15,8 @@ dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT
 (fcitx5 -dr) >/dev/null 2>&1 &
 (wl-paste --watch cliphist store) >/dev/null 2>&1 &
 (wm-idle) >/dev/null 2>&1 &
+(google-chrome-stable --no-startup-window --keep-alive-for-test) >/dev/null 2>&1 &
 # graphical-session.target can't be started by hand: start the units wanted by it (after the shell is up).
 (sleep 2; for u in ~/.config/systemd/user/graphical-session.target.wants/*; do
   systemctl --user start "$(basename "$u")" &
 done) >/dev/null 2>&1 &
-(sleep 3; rembrowser --background) >/dev/null 2>&1 &

@@ -83,7 +83,13 @@ note = "🔎 shell: Mod+Space menu, pickers, optional bar"
 argv = ["oq", "omarchy-launch-shell"]
 on   = ["niri"]
 
+# Off since 2026-11-20: Chrome is the browser now. Uncomment to warm rembrowser again.
+# [[startup]]
+# note = "🌐 warm browser engine, no window: next launch ~0.15 s (needs keep-running: true)"
+# argv = ["rembrowser", "--background"]
+# on   = ["niri"]
+
 [[startup]]
-note = "🌐 warm browser engine, no window: next launch ~0.15 s (needs keep-running: true)"
-argv = ["rembrowser", "--background"]
+note = "🌐 warm Chrome, no window: windows open in ~0.3 s instead of ~0.8 s; stays alive when the last window closes (~1 GB idle)"
+argv = ["google-chrome-stable", "--no-startup-window", "--keep-alive-for-test"]
 on   = ["niri"]

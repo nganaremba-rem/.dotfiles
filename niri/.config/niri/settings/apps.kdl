@@ -6,7 +6,7 @@ environment {
     WM_TERMINAL      "footclient"
     WM_TERMINAL_RUN  "footclient -e"
     WM_EDITOR        "nvim"
-    WM_BROWSER       "rembrowser"
+    WM_BROWSER       "google-chrome-stable"
     WM_VIM_BROWSER   "vimb"
     WM_FILE_MANAGER  "nautilus"
     WM_LAUNCHER      "oq omarchy-menu toggle root"

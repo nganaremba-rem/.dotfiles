@@ -6,7 +6,7 @@
 terminal     = "footclient"                    # terminal window
 terminal_run = "footclient -e"                 # run a TUI app inside the terminal
 editor       = "nvim"                          # text editor (runs in the terminal)
-browser      = "rembrowser"                    # browser, also hosts web apps (--app=URL)
+browser      = "google-chrome-stable"          # browser, also hosts web apps (--app=URL)
 vim_browser  = "vimb"                          # keyboard-driven browser
 file_manager = "nautilus"                      # file manager
 launcher     = "oq omarchy-menu toggle root"   # command menu + apps; oq = shell environment
