@@ -6,9 +6,9 @@
       "custom_name": null,
       "identity_cwd": "/home/rem/work/DPS/KRT_DPS",
       "public_pane_numbers": {
-        "1": 1,
+        "2": 2,
         "3": 3,
-        "2": 2
+        "1": 1
       },
       "next_public_pane_number": 33,
       "public_tab_numbers": [
@@ -69,19 +69,21 @@
       "custom_name": null,
       "identity_cwd": "/home/rem/work/facial-recognition/may21/face-authentication-v2",
       "public_pane_numbers": {
-        "5": 3,
-        "7": 41,
         "4": 32,
-        "6": 34
+        "7": 41,
+        "5": 3,
+        "6": 34,
+        "8": 48
       },
-      "next_public_pane_number": 48,
+      "next_public_pane_number": 49,
       "public_tab_numbers": [
         1,
         2,
         8,
-        12
+        12,
+        13
       ],
-      "next_public_tab_number": 13,
+      "next_public_tab_number": 14,
       "tabs": [
         {
           "custom_name": "neovim",
@@ -144,19 +146,33 @@
           "zoomed": false,
           "focused": 7,
           "root_pane": 7
+        },
+        {
+          "custom_name": "remote",
+          "layout": {
+            "Pane": 8
+          },
+          "panes": {
+            "8": {
+              "cwd": "/home/rem/work/facial-recognition/may21/face-authentication-v2"
+            }
+          },
+          "zoomed": false,
+          "focused": 8,
+          "root_pane": 8
         }
       ],
-      "active_tab": 2
+      "active_tab": 4
     },
     {
       "id": "w1A",
       "custom_name": "CDN",
       "identity_cwd": "/home/rem/coding/cdn-lab",
       "public_pane_numbers": {
-        "11": 4,
-        "8": 1,
-        "10": 3,
-        "9": 5
+        "11": 3,
+        "10": 5,
+        "9": 1,
+        "12": 4
       },
       "next_public_pane_number": 7,
       "public_tab_numbers": [
@@ -175,10 +191,10 @@
                   "direction": "Vertical",
                   "ratio": 0.5,
                   "first": {
-                    "Pane": 8
+                    "Pane": 9
                   },
                   "second": {
-                    "Pane": 9
+                    "Pane": 10
                   }
                 }
               },
@@ -187,20 +203,20 @@
                   "direction": "Vertical",
                   "ratio": 0.5,
                   "first": {
-                    "Pane": 10
+                    "Pane": 11
                   },
                   "second": {
-                    "Pane": 11
+                    "Pane": 12
                   }
                 }
               }
             }
           },
           "panes": {
-            "8": {
+            "9": {
               "cwd": "/home/rem/coding/cdn-lab"
             },
-            "9": {
+            "12": {
               "cwd": "/home/rem/coding/cdn-lab"
             },
             "10": {
@@ -211,8 +227,8 @@
             }
           },
           "zoomed": false,
-          "focused": 9,
-          "root_pane": 8
+          "focused": 10,
+          "root_pane": 9
         }
       ],
       "active_tab": 0
@@ -222,11 +238,11 @@
       "custom_name": "MCP Learning",
       "identity_cwd": "/home/rem/coding/mcp-learning",
       "public_pane_numbers": {
-        "15": 9,
-        "16": 12,
-        "12": 1,
-        "14": 3,
-        "13": 2
+        "13": 1,
+        "16": 9,
+        "15": 3,
+        "17": 12,
+        "14": 2
       },
       "next_public_pane_number": 14,
       "public_tab_numbers": [
@@ -243,50 +259,36 @@
               "direction": "Horizontal",
               "ratio": 0.29999995,
               "first": {
-                "Pane": 12
+                "Pane": 13
               },
               "second": {
                 "Split": {
                   "direction": "Horizontal",
                   "ratio": 0.29999995,
                   "first": {
-                    "Pane": 13
+                    "Pane": 14
                   },
                   "second": {
-                    "Pane": 14
+                    "Pane": 15
                   }
                 }
               }
             }
           },
           "panes": {
-            "12": {
-              "cwd": "/home/rem/coding/mcp-learning"
-            },
             "14": {
               "cwd": "/home/rem/coding/mcp-learning"
             },
             "13": {
               "cwd": "/home/rem/coding/mcp-learning"
-            }
-          },
-          "zoomed": true,
-          "focused": 12,
-          "root_pane": 12
-        },
-        {
-          "custom_name": null,
-          "layout": {
-            "Pane": 15
-          },
-          "panes": {
+            },
             "15": {
               "cwd": "/home/rem/coding/mcp-learning"
             }
           },
-          "zoomed": false,
-          "focused": 15,
-          "root_pane": 15
+          "zoomed": true,
+          "focused": 13,
+          "root_pane": 13
         },
         {
           "custom_name": null,
@@ -301,23 +303,7 @@
           "zoomed": false,
           "focused": 16,
           "root_pane": 16
-        }
-      ],
-      "active_tab": 0
-    },
-    {
-      "id": "w1M",
-      "custom_name": "git",
-      "identity_cwd": "/home/rem",
-      "public_pane_numbers": {
-        "17": 1
-      },
-      "next_public_pane_number": 2,
-      "public_tab_numbers": [
-        1
-      ],
-      "next_public_tab_number": 2,
-      "tabs": [
+        },
         {
           "custom_name": null,
           "layout": {
@@ -325,7 +311,7 @@
           },
           "panes": {
             "17": {
-              "cwd": "/home/rem"
+              "cwd": "/home/rem/coding/mcp-learning"
             }
           },
           "zoomed": false,
@@ -336,12 +322,42 @@
       "active_tab": 0
     },
     {
+      "id": "w1M",
+      "custom_name": "git",
+      "identity_cwd": "/home/rem",
+      "public_pane_numbers": {
+        "18": 1
+      },
+      "next_public_pane_number": 2,
+      "public_tab_numbers": [
+        1
+      ],
+      "next_public_tab_number": 2,
+      "tabs": [
+        {
+          "custom_name": null,
+          "layout": {
+            "Pane": 18
+          },
+          "panes": {
+            "18": {
+              "cwd": "/home/rem"
+            }
+          },
+          "zoomed": false,
+          "focused": 18,
+          "root_pane": 18
+        }
+      ],
+      "active_tab": 0
+    },
+    {
       "id": "w1R",
       "custom_name": "RemTop",
       "identity_cwd": "/home/rem/coding/rust/remtop",
       "public_pane_numbers": {
-        "19": 8,
-        "18": 7
+        "19": 7,
+        "20": 8
       },
       "next_public_pane_number": 9,
       "public_tab_numbers": [
@@ -353,10 +369,10 @@
         {
           "custom_name": "claude-remtop",
           "layout": {
-            "Pane": 18
+            "Pane": 19
           },
           "panes": {
-            "18": {
+            "19": {
               "cwd": "/home/rem/coding/rust/remtop",
               "agent_session": {
                 "source": "herdr:claude",
@@ -367,39 +383,9 @@
             }
           },
           "zoomed": false,
-          "focused": 18,
-          "root_pane": 18
-        },
-        {
-          "custom_name": null,
-          "layout": {
-            "Pane": 19
-          },
-          "panes": {
-            "19": {
-              "cwd": "/home/rem"
-            }
-          },
-          "zoomed": false,
           "focused": 19,
           "root_pane": 19
-        }
-      ],
-      "active_tab": 0
-    },
-    {
-      "id": "w1V",
-      "custom_name": "ollama",
-      "identity_cwd": "/home/rem",
-      "public_pane_numbers": {
-        "20": 1
-      },
-      "next_public_pane_number": 2,
-      "public_tab_numbers": [
-        1
-      ],
-      "next_public_tab_number": 2,
-      "tabs": [
+        },
         {
           "custom_name": null,
           "layout": {
@@ -418,12 +404,42 @@
       "active_tab": 0
     },
     {
+      "id": "w1V",
+      "custom_name": "ollama",
+      "identity_cwd": "/home/rem",
+      "public_pane_numbers": {
+        "21": 1
+      },
+      "next_public_pane_number": 2,
+      "public_tab_numbers": [
+        1
+      ],
+      "next_public_tab_number": 2,
+      "tabs": [
+        {
+          "custom_name": null,
+          "layout": {
+            "Pane": 21
+          },
+          "panes": {
+            "21": {
+              "cwd": "/home/rem"
+            }
+          },
+          "zoomed": false,
+          "focused": 21,
+          "root_pane": 21
+        }
+      ],
+      "active_tab": 0
+    },
+    {
       "id": "w1W",
       "custom_name": "AI Learning",
       "identity_cwd": "/home/rem/coding/learning-ai",
       "public_pane_numbers": {
-        "22": 5,
-        "21": 1
+        "23": 5,
+        "22": 1
       },
       "next_public_pane_number": 6,
       "public_tab_numbers": [
@@ -435,20 +451,6 @@
         {
           "custom_name": null,
           "layout": {
-            "Pane": 21
-          },
-          "panes": {
-            "21": {
-              "cwd": "/home/rem/coding/learning-ai"
-            }
-          },
-          "zoomed": false,
-          "focused": 21,
-          "root_pane": 21
-        },
-        {
-          "custom_name": "terminal",
-          "layout": {
             "Pane": 22
           },
           "panes": {
@@ -459,31 +461,15 @@
           "zoomed": false,
           "focused": 22,
           "root_pane": 22
-        }
-      ],
-      "active_tab": 0
-    },
-    {
-      "id": "w23",
-      "custom_name": null,
-      "identity_cwd": "/home/rem/work/collaboration_and_dev_architecture",
-      "public_pane_numbers": {
-        "23": 1
-      },
-      "next_public_pane_number": 3,
-      "public_tab_numbers": [
-        1
-      ],
-      "next_public_tab_number": 3,
-      "tabs": [
+        },
         {
-          "custom_name": null,
+          "custom_name": "terminal",
           "layout": {
             "Pane": 23
           },
           "panes": {
             "23": {
-              "cwd": "/home/rem/work/collaboration_and_dev_architecture"
+              "cwd": "/home/rem/coding/learning-ai"
             }
           },
           "zoomed": false,
@@ -494,13 +480,43 @@
       "active_tab": 0
     },
     {
+      "id": "w23",
+      "custom_name": null,
+      "identity_cwd": "/home/rem/work/collaboration_and_dev_architecture",
+      "public_pane_numbers": {
+        "24": 1
+      },
+      "next_public_pane_number": 3,
+      "public_tab_numbers": [
+        1
+      ],
+      "next_public_tab_number": 3,
+      "tabs": [
+        {
+          "custom_name": null,
+          "layout": {
+            "Pane": 24
+          },
+          "panes": {
+            "24": {
+              "cwd": "/home/rem/work/collaboration_and_dev_architecture"
+            }
+          },
+          "zoomed": false,
+          "focused": 24,
+          "root_pane": 24
+        }
+      ],
+      "active_tab": 0
+    },
+    {
       "id": "w24",
       "custom_name": "gold-calc",
       "identity_cwd": "/home/rem/coding/JS/gold-bill",
       "public_pane_numbers": {
-        "25": 2,
-        "24": 1,
-        "26": 3
+        "27": 3,
+        "25": 1,
+        "26": 2
       },
       "next_public_pane_number": 4,
       "public_tab_numbers": [
@@ -513,24 +529,24 @@
         {
           "custom_name": "neovim",
           "layout": {
-            "Pane": 24
-          },
-          "panes": {
-            "24": {
-              "cwd": "/home/rem/coding/JS/gold-bill"
-            }
-          },
-          "zoomed": false,
-          "focused": 24,
-          "root_pane": 24
-        },
-        {
-          "custom_name": "claude",
-          "layout": {
             "Pane": 25
           },
           "panes": {
             "25": {
+              "cwd": "/home/rem/coding/JS/gold-bill"
+            }
+          },
+          "zoomed": false,
+          "focused": 25,
+          "root_pane": 25
+        },
+        {
+          "custom_name": "claude",
+          "layout": {
+            "Pane": 26
+          },
+          "panes": {
+            "26": {
               "cwd": "/home/rem/coding/JS/gold-bill",
               "agent_session": {
                 "source": "herdr:claude",
@@ -541,22 +557,22 @@
             }
           },
           "zoomed": false,
-          "focused": 25,
-          "root_pane": 25
+          "focused": 26,
+          "root_pane": 26
         },
         {
           "custom_name": "docker",
           "layout": {
-            "Pane": 26
+            "Pane": 27
           },
           "panes": {
-            "26": {
+            "27": {
               "cwd": "/home/rem/coding/JS/gold-bill"
             }
           },
           "zoomed": false,
-          "focused": 26,
-          "root_pane": 26
+          "focused": 27,
+          "root_pane": 27
         }
       ],
       "active_tab": 1
@@ -566,11 +582,11 @@
       "custom_name": null,
       "identity_cwd": "/home/rem/projects/CabSure-Ride-Booking-Application",
       "public_pane_numbers": {
-        "30": 4,
-        "29": 3,
-        "28": 2,
-        "31": 5,
-        "27": 1
+        "29": 2,
+        "28": 1,
+        "31": 4,
+        "32": 5,
+        "30": 3
       },
       "next_public_pane_number": 6,
       "public_tab_numbers": [
@@ -585,10 +601,10 @@
         {
           "custom_name": null,
           "layout": {
-            "Pane": 27
+            "Pane": 28
           },
           "panes": {
-            "27": {
+            "28": {
               "cwd": "/home/rem/projects/CabSure-Ride-Booking-Application",
               "agent_session": {
                 "source": "herdr:claude",
@@ -599,30 +615,30 @@
             }
           },
           "zoomed": false,
-          "focused": 27,
-          "root_pane": 27
-        },
-        {
-          "custom_name": "neovim",
-          "layout": {
-            "Pane": 28
-          },
-          "panes": {
-            "28": {
-              "cwd": "/home/rem/projects/CabSure-Ride-Booking-Application"
-            }
-          },
-          "zoomed": false,
           "focused": 28,
           "root_pane": 28
         },
         {
-          "custom_name": "claude",
+          "custom_name": "neovim",
           "layout": {
             "Pane": 29
           },
           "panes": {
             "29": {
+              "cwd": "/home/rem/projects/CabSure-Ride-Booking-Application"
+            }
+          },
+          "zoomed": false,
+          "focused": 29,
+          "root_pane": 29
+        },
+        {
+          "custom_name": "claude",
+          "layout": {
+            "Pane": 30
+          },
+          "panes": {
+            "30": {
               "cwd": "/home/rem/projects/CabSure-Ride-Booking-Application",
               "agent_session": {
                 "source": "herdr:claude",
@@ -633,43 +649,111 @@
             }
           },
           "zoomed": false,
-          "focused": 29,
-          "root_pane": 29
-        },
-        {
-          "custom_name": "terminal stuff",
-          "layout": {
-            "Pane": 30
-          },
-          "panes": {
-            "30": {
-              "cwd": "/home/rem/projects/CabSure-Ride-Booking-Application/backend"
-            }
-          },
-          "zoomed": false,
           "focused": 30,
           "root_pane": 30
         },
         {
-          "custom_name": "backend",
+          "custom_name": "terminal stuff",
           "layout": {
             "Pane": 31
           },
           "panes": {
             "31": {
-              "cwd": "/home/rem/projects/CabSure-Ride-Booking-Application"
+              "cwd": "/home/rem/projects/CabSure-Ride-Booking-Application/backend"
             }
           },
           "zoomed": false,
           "focused": 31,
           "root_pane": 31
+        },
+        {
+          "custom_name": "backend",
+          "layout": {
+            "Pane": 32
+          },
+          "panes": {
+            "32": {
+              "cwd": "/home/rem/projects/CabSure-Ride-Booking-Application"
+            }
+          },
+          "zoomed": false,
+          "focused": 32,
+          "root_pane": 32
         }
       ],
       "active_tab": 0
+    },
+    {
+      "id": "w26",
+      "custom_name": "wms-new",
+      "identity_cwd": "/home/rem/work/wms-new",
+      "public_pane_numbers": {
+        "33": 1,
+        "35": 2,
+        "36": 6
+      },
+      "next_public_pane_number": 7,
+      "public_tab_numbers": [
+        1,
+        2,
+        3
+      ],
+      "next_public_tab_number": 4,
+      "tabs": [
+        {
+          "custom_name": "neovim",
+          "layout": {
+            "Pane": 33
+          },
+          "panes": {
+            "33": {
+              "cwd": "/home/rem/work/wms-new"
+            }
+          },
+          "zoomed": false,
+          "focused": 33,
+          "root_pane": 33
+        },
+        {
+          "custom_name": "term stuff",
+          "layout": {
+            "Pane": 35
+          },
+          "panes": {
+            "35": {
+              "cwd": "/home/rem/work/wms-new"
+            }
+          },
+          "zoomed": false,
+          "focused": 35,
+          "root_pane": 35
+        },
+        {
+          "custom_name": "claude",
+          "layout": {
+            "Pane": 36
+          },
+          "panes": {
+            "36": {
+              "cwd": "/home/rem/work/wms-new",
+              "agent_session": {
+                "source": "herdr:claude",
+                "agent": "claude",
+                "kind": "id",
+                "value": "b48b346c-f9b8-4f63-9a6f-6f95b43e9b8a"
+              }
+            }
+          },
+          "zoomed": false,
+          "focused": 36,
+          "root_pane": 36
+        }
+      ],
+      "active_tab": 1
     }
   ],
-  "active": 1,
-  "selected": 1,
+  "active": 11,
+  "selected": 11,
   "sidebar_width": null,
   "sidebar_section_split": null,
   "collapsed_space_keys": []
