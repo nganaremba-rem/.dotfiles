@@ -1,5 +1,6 @@
 {
   "bar": {
+    "background": "glassy",
     "centerAnchor": "omarchy.clock",
     "layout": {
       "center": [
@@ -11,7 +12,8 @@
           "stream": true,
           "tooltip": "Network speed\n$ bar-stat net 2",
           "type": "command",
-          "unitColor": "cyan"
+          "unitColor": "cyan",
+          "width": 170
         },
         {
           "id": "omarchy.indicators"
@@ -33,6 +35,8 @@
           "id": "omarchy.system-update"
         }
       ],
+      "centerBegin": [],
+      "centerEnd": [],
       "left": [
         {
           "id": "omarchy.menu"
@@ -46,10 +50,10 @@
         },
         {
           "birthYear": 0,
-          "format": "ddd d MMM HH:mm",
+          "format": "ddd d MMM h:mm AP",
           "formatAlt": "d MMMM 'W'ww yyyy",
           "id": "omarchy.clock",
-          "lifeExpectancy": 100,
+          "lifeExpectancy": 80,
           "verticalFormat": "HH\n—\nmm"
         },
         {
@@ -109,15 +113,7 @@
           "id": "omarchy.tray"
         },
         {
-          "exec": "s=$(warp-cli status 2>/dev/null); case \"$s\" in *'Status update: Connected'*) i='' c=green t=Connected ;; *Connecting*) i='󰖂' c=yellow t=Connecting ;; *Disconnected*) i='' c=red t=Disconnected ;; *) i='󰅖' c=grey t=Unknown ;; esac; printf '{\"text\":\"%s\",\"color\":\"%s\",\"tooltip\":\"WARP: %s\\\\n$ warp-cli connect\"}' \"$i\" \"$c\" \"$t\"",
-          "fontSize": 25,
-          "hideBelow": 1350,
-          "id": "vpn",
-          "interval": 5,
-          "onClick": "warp-cli connect",
-          "onRightClick": "warp-cli disconnect",
-          "tooltip": "WARP\n$ warp-cli connect",
-          "type": "command"
+          "id": "rem.warp"
         },
         {
           "exec": "bar-status wg",
@@ -180,15 +176,31 @@
           "id": "omarchy.power",
           "showPercentage": true
         }
-      ]
+      ],
+      "tray": []
     },
-    "position": "top",
-    "transparent": false
+    "position": "top"
   },
   "disabledPlugins": [
     "omarchy.polkit",
     "omarchy.remote-session"
   ],
+  "dock": {
+    "autohide": false,
+    "enabled": false,
+    "pinned": [
+      "org.gnome.Nautilus",
+      "chromium",
+      "foot",
+      "X",
+      "rembrowser-app-youtube-com",
+      "remtube",
+      "discord",
+      "omacalc",
+      "omawrite",
+      "YouTube"
+    ]
+  },
   "idle": {
     "lock": 300,
     "screensaver": 150
