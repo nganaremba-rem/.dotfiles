@@ -82,6 +82,14 @@ window-rule {
     draw-border-with-background false
 }
 
+// 💬 Discord's first-run updater is a small splash window (about 300x350); tiled, it opens huge.
+window-rule {
+    match app-id=r#"^discord$"# title=r#"^Discord Updater$"#
+    open-floating true
+    default-column-width { fixed 300; }
+    default-window-height { fixed 350; }
+}
+
 // 📺 Firefox picture-in-picture: float.
 window-rule {
     match app-id=r#"firefox$"# title="^Picture-in-Picture$"
