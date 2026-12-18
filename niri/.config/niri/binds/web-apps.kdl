@@ -3,7 +3,7 @@
 binds {
     // ── 🤖 AI ────────────────────────────────────────────────────────────────
     Mod+Alt+C    hotkey-overlay-title="🤖 Claude"       { spawn-sh "$WM_BROWSER --app=https://claude.ai/chat"; }
-    Mod+A        hotkey-overlay-title="🤖 ChatGPT"      { spawn-sh "$WM_BROWSER --app=https://chatgpt.com"; }
+    Mod+Shift+A        hotkey-overlay-title="🤖 ChatGPT"      { spawn-sh "$WM_BROWSER --app=https://chatgpt.com"; }
     Mod+Alt+P    hotkey-overlay-title="🔍 Perplexity"   { spawn-sh "$WM_BROWSER --app=https://perplexity.ai/"; }
 
     // ── 💬 Communication ─────────────────────────────────────────────────────
@@ -19,4 +19,5 @@ binds {
     Mod+Alt+D    hotkey-overlay-title="⬇️ Download picker (video/audio)" { spawn "/home/rem/.local/bin/ytdl-pick"; }
     Mod+Alt+N    hotkey-overlay-title="🎬 Netflix"      { spawn-sh "$WM_BROWSER --app=https://netflix.com"; }
     Mod+Alt+H    hotkey-overlay-title="🎬 Hotstar"      { spawn-sh "$WM_BROWSER --app=https://hotstar.com"; }
+    Mod+Alt+E    hotkey-overlay-title="📊 New Google Sheet"      { spawn-sh "$WM_BROWSER --app=https://sheet.new"; }
 }

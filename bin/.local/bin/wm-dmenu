@@ -1,0 +1,36 @@
+#!/bin/bash
+
+# dmenu-compatible adapter for the shell menu (never rofi).
+# Reads choices on stdin, prints the chosen line on stdout, exits 1 on cancel.
+#   -p PROMPT   the prompt text
+#   -password   ask for a secret instead of showing a list
+# With no choices on stdin it asks for free text. Other dmenu flags are ignored.
+
+set -euo pipefail
+
+prompt="Select"
+password=0
+
+while (( $# > 0 )); do
+  case $1 in
+    -p)
+      shift
+      prompt=${1:-$prompt}
+      ;;
+    -password)
+      password=1
+      ;;
+  esac
+  shift || true
+done
+
+lines=()
+if [[ ! -t 0 ]]; then
+  mapfile -t lines
+fi
+
+if (( password == 1 || ${#lines[@]} == 0 )); then
+  exec oq omarchy-menu-input "$prompt"
+fi
+
+exec oq omarchy-menu-select "$prompt" "${lines[@]}"

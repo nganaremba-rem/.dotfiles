@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# Window picker using the shell menu (never rofi).
+# Works under niri, mango and Hyprland: all window access goes through `wm`.
+#   wm-window-pick          show the picker, focus the chosen window
+#   wm-window-pick --list   print the rows the picker would show (for testing)
+
+set -euo pipefail
+
+rows=()
+while IFS=$'\t' read -r id app title; do
+  [[ -n $title ]] || title=$app
+  rows+=("󰖲"$'\t'"${title:0:70}"$'\t'"${app} #${id}")
+done < <(wm windows)
+
+if (( ${#rows[@]} == 0 )); then
+  exit 0
+fi
+
+if [[ ${1:-} == "--list" ]]; then
+  printf '%s\n' "${rows[@]}"
+  exit 0
+fi
+
+choice=$(oq omarchy-menu-select Windows "${rows[@]}") || exit 0
+id=${choice##*#}
+
+if [[ -n $id ]]; then
+  wm focus-window "$id"
+fi

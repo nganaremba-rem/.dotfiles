@@ -20,10 +20,11 @@ Super+B                           🌐 Browser	$WM_BROWSER --new-window
 Super+E                           📁 File manager	$WM_FILE_MANAGER
 Super+Alt+B                       ⌨️ Vim browser (vimb)	$WM_VIM_BROWSER
 Super+Alt+F                         Yazi	$WM_TERMINAL_RUN yazi
+Super+A                           󱚣  ChatGPT App	chatgpt
 Super+Space                       🔎 Menu (apps, setup, system…)	$WM_LAUNCHER
-Alt+Space                         🚀 App launcher (rofi)	rofi -show drun
-Super+Shift+Return                🚀 App launcher (rofi)	rofi -show drun
-Alt+W                             🪟 Open windows	rofi -show window
+Alt+Space                         🚀 App launcher (shell menu)	$WM_LAUNCHER
+Super+Shift+Return                🚀 App launcher (shell menu)	$WM_LAUNCHER
+Alt+W                             🪟 Open windows (shell picker)	wm-window-pick
 Super+Ctrl+E                      😀 Emoji picker	oq omarchy-menu-emoji
 Super+Alt+U                       🚀 Internet speed test	oq omarchy-shell shell summon omarchy.speedtest
 Super+P                           🔍 Web search	oq omarchy-shell shell summon rem.websearch
@@ -41,10 +42,10 @@ Super+Ctrl+V                      📋 Clipboard history	oq omarchy-shell shell 
 Super+Ctrl+Alt+B                  🖼️ Wallpapers	oq wallpaper-pick
 Super+Alt+T                       🈂️ Screen translate (OCR)	screen-translate
 Super+Ctrl+X                      🎙️ Voxtype dictation	voxtype record toggle
-Super+Ctrl+N                      🌙 Night light	~/bin/arch/toggle-gammastep
+Super+Ctrl+N                      🌙 Night light	oq omarchy-toggle-nightlight
 Super+Ctrl+Alt+A                  🎞️ Animation curve picker	niri-curve-pick
 Super+Alt+C                       🤖 Claude	$WM_BROWSER --app=https://claude.ai/chat
-Super+A                           🤖 ChatGPT	$WM_BROWSER --app=https://chatgpt.com
+Super+Shift+A                     🤖 ChatGPT	$WM_BROWSER --app=https://chatgpt.com
 Super+Alt+P                       🔍 Perplexity	$WM_BROWSER --app=https://perplexity.ai/
 Super+Shift+E                     📧 Gmail	$WM_BROWSER --app=https://mail.google.com/mail/?authuser=nganaremba@gmail.com
 Super+Ctrl+Shift+E                📧 Gmail	$WM_BROWSER --app=https://mail.google.com/mail/?authuser=rem_s@indiasolarwarehousing.jp
@@ -158,7 +159,6 @@ Print                             Screenshot;	grim -g "$(slurp)" - | tee ~/Pictu
 Ctrl+Print                        Screenshot screen;	grim - | tee ~/Pictures/Screenshots/Screenshot\ from\ $(date +'%Y-%m-%d\ %H-%M-%S').png | wl-copy
 Alt+Print                         Screenshot window;	grim -g "$(mmsg get focusing-client | jq -r '"\(.x),\(.y) \(.width)x\(.height)"')" - | tee ~/Pictures/Screenshots/Screenshot\ from\ $(date +'%Y-%m-%d\ %H-%M-%S').png | wl-copy
 Super+Shift+S                     ✏️ Screenshot (full) → annotate → clipboard	grim - | satty --filename - --copy-command wl-copy --early-exit
-Super+Shift+A                     ✏️ Screenshot (area) → annotate → clipboard	grim -g "$(slurp)" - | satty --filename - --copy-command wl-copy --early-exit
 Super+Shift+O                     🔤 OCR region → clipboard	ocr
 Super+Alt+O                       🔤 OCR region (Claude vision)	ocr --engine ai
 Super+Ctrl+O                      🔤 OCR focused window	ocr --window
