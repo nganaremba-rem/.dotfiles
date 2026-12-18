@@ -5,7 +5,17 @@
 #   wm name                 print the running compositor: hypr | niri | mango
 #   wm dpms off|on          screens off (power save, outputs stay alive) or back on
 #   wm focused-output       print the name of the focused output
+#   wm focused-pid          print the PID of the process that owns the focused window
 #   wm lid close|open|sync  react to the laptop lid; sync follows the real lid state
+#   wm windows              list windows, one per line: id, app id, title (tab separated)
+#   wm focus-window ID      focus the window with this id (an id printed by `wm windows`)
+#   wm can FEATURE          exit 0 when this compositor supports FEATURE (menus use it to show or hide a row)
+#   wm gaps|animations|touchpad|laptop-display|mirror [status|on|off|toggle]
+#                           "on" = gaps drawn, animations running, touchpad enabled, laptop screen lit, mirroring active
+#   wm layout get|list|set NAME|next
+#                           layout of the current workspace; names: tiling scrolling grid monocle
+#   wm config main|binds|input|monitors
+#                           print the file where that setting is edited for this compositor
 #   wm self-test            check that every backend implements the full contract
 #
 # Scripts never call hyprctl, niri msg or mmsg themselves: they call wm, and the
@@ -14,7 +24,7 @@
 set -euo pipefail
 
 readonly BACKENDS=(hypr niri mango)
-readonly CONTRACT=(backend_dpms_off backend_dpms_on backend_focused_output backend_lid_close backend_lid_open)
+readonly CONTRACT=(backend_dpms_off backend_dpms_on backend_focused_output backend_focused_pid backend_lid_close backend_lid_open backend_windows backend_focus_window)
 lib_dir=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../lib/wm
 readonly lib_dir
 
@@ -22,7 +32,7 @@ readonly lib_dir
 source "$lib_dir/common.sh"
 
 usage() {
-  sed -n '3,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+  sed -n '3,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
   exit 2
 }
 
@@ -48,6 +58,21 @@ load_backend() {
   for function_name in "${CONTRACT[@]}"; do
     declare -F "$function_name" >/dev/null || die "backend '$name' is missing $function_name"
   done
+}
+
+# Optional features. A backend defines feature_<name> (dashes become underscores) for
+# each one it can do; it answers `can`, `status`, `on` and `off`. `toggle` is built here.
+# `layout` is the exception: it answers can, get, list, set NAME and next.
+feature() {
+  local feature=$1 action=${2:-status} function_name
+  function_name=feature_${feature//-/_}
+  declare -F "$function_name" >/dev/null || return 1
+  case $action in
+    toggle)
+      if [[ $("$function_name" status) == on ]]; then "$function_name" off; else "$function_name" on; fi
+      ;;
+    *) "$function_name" "${@:2}" ;;
+  esac
 }
 
 # Make the laptop panel match the real lid. Safe to repeat: backends act only on a mismatch.
@@ -94,7 +119,20 @@ main() {
         *) usage ;;
       esac
       ;;
+    can)
+      [[ ${2:-} =~ ^[a-z-]+$ ]] || usage
+      feature "$2" can 2>/dev/null
+      ;;
+    gaps | animations | touchpad | laptop-display | mirror | layout | config)
+      feature "$command" "${@:2}" || die "$command is not available on $name"
+      ;;
     focused-output) backend_focused_output ;;
+    focused-pid) backend_focused_pid ;;
+    windows) backend_windows ;;
+    focus-window)
+      [[ ${2:-} =~ ^[0-9a-fx]+$ ]] || usage
+      backend_focus_window "$2"
+      ;;
     lid)
       case ${2:-} in
         close) backend_lid_close ;;
