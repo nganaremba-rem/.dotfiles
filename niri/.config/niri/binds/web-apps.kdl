@@ -2,7 +2,7 @@
 
 binds {
     // ── 🤖 AI ────────────────────────────────────────────────────────────────
-    Mod+Alt+C    hotkey-overlay-title="🤖 Claude"       { spawn-sh "$WM_BROWSER --app=https://claude.ai/chat"; }
+    Mod+Alt+C    hotkey-overlay-title="🤖 Claude"       { spawn-sh "claude-desktop"; }
     Mod+Shift+A        hotkey-overlay-title="🤖 ChatGPT"      { spawn-sh "$WM_BROWSER --app=https://chatgpt.com"; }
     Mod+Alt+P    hotkey-overlay-title="🔍 Perplexity"   { spawn-sh "$WM_BROWSER --app=https://perplexity.ai/"; }
 
